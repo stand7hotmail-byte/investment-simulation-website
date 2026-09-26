@@ -17,7 +17,7 @@ import {
   DEFAULT_ASSETS,
   MARKET,
   buildPayload,
-  makeCorrelation,
+  MARKET_TICKER_KEYS,  makeCorrelation,
 } from "@/lib/defaults";
 import { formatPercent, formatYen } from "@/lib/format";
 import type {
@@ -102,12 +102,13 @@ export default function Home() {
         {(
           <p className="data-note">
             アセット的价格は<strong>実市場データから算出</strong>しています（
-           {MARKET.provenance.period}、{MARKET.provenance.months} ヶ月、
-           <code>api.nasdaq.com</code> の実績価格の月次対数収益から Pearson 相関を計算）。
-           期待リターンとリスク（σ）は長期平均値を、
-           無リスク金利は直近10年平均の米国10年債利回りを使っています。
-           なお API が過去10年しか返さないため、相関には長期局面が含まれていません。
-           結果は参考値としてご活用ください。
+        アセット的价格は<strong>実市場データから算出</strong>しています（
+        {MARKET.provenance.period}、{MARKET.provenance.months} ヶ月、
+        <code>api.nasdaq.com</code> の実績価格の月次対数収益から Pearson 相関を計算）。
+        期待リターンとリスク（σ）は下表の出典の値を、無リスク金利は直近10年平均の
+        米国10年債利回り（FRED DGS10）を使っています。
+        API が過去10年しか返さないため、相関には長期局面が含まれていません。
+        結果は参考値としてご活用ください。
            </p>
         )}
       </header>
@@ -320,7 +321,32 @@ export default function Home() {
         {MARKET.provenance.period}）
         <br />
         {MARKET.provenance.note}
-      </div>
+        <br />
+        <br />
+        <strong>期待リターンとボラティリティの出典（アセット別）</strong>
+        <table className="provenance-table">
+          <thead>
+            <tr>
+              <th>アセット</th>
+              <th>期待リターン</th>
+              <th>ボラティリティ</th>
+              <th>出典</th>
+            </tr>
+          </thead>
+          <tbody>
+            {DEFAULT_ASSETS.map((a, i) => (
+              <tr key={a.name}>
+                <td>{a.name}</td>
+                <td>{(a.expectedReturn * 100).toFixed(1)}%</td>
+                <td>{(a.volatility * 100).toFixed(1)}%</td>
+                <td>{MARKET.provenance.assetProvenance[MARKET_TICKER_KEYS[i]] ?? "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <br />
+        ※期待リターンとσは歴史平均であり、将来の予想値ではありません。
+    </div>
     </main>
   );
 }

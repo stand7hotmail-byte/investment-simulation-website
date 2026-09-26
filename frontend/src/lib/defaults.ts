@@ -32,6 +32,7 @@ interface MarketData {
     fetchedAt: string;
     tickers: Record<string, string>;
     note: string;
+    assetProvenance: Record<string, string>;
     correlation: {
       providedBy: "user" | "computed";
       method: string;
@@ -43,8 +44,13 @@ interface MarketData {
 
 export const MARKET = raw as unknown as MarketData;
 
+/** Asset keys in the same order as MARKET.assets (used to look up per-asset provenance). */
+export const MARKET_TICKER_KEYS = Object.keys(
+  MARKET.provenance.tickers
+) as Array<keyof typeof MARKET.provenance.tickers>;
+
 /** Default weight split applied whatever asset universe data file provides. */
-const DEFAULT_WEIGHTS = [40, 20, 15, 10, 15];
+const DEFAULT_WEIGHTS = [40, 20, 10, 10, 10, 10];
 
 export const DEFAULT_ASSETS: Asset[] = MARKET.assets.map((a, i) => ({
   name: a.name,

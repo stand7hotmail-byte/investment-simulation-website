@@ -13,6 +13,12 @@
       "volatility": 0.214
     },
     {
+      "name": "途上国株インデックス",
+      "ticker": "VWO",
+      "expectedReturn": 0.072,
+      "volatility": 0.2093
+    },
+    {
       "name": "先進国REIT",
       "ticker": "VNQ",
       "expectedReturn": 0.071,
@@ -36,6 +42,7 @@
     [
       1,
       0.747,
+      0.697,
       0.784,
       0.138,
       0.183
@@ -43,13 +50,23 @@
     [
       0.747,
       1,
+      0.707,
       0.59,
       0.258,
       0.308
     ],
     [
+      0.697,
+      0.707,
+      1,
+      0.602,
+      0.372,
+      0.223
+    ],
+    [
       0.784,
       0.59,
+      0.602,
       1,
       0.21,
       0.388
@@ -57,6 +74,7 @@
     [
       0.138,
       0.258,
+      0.372,
       0.21,
       1,
       0.401
@@ -64,6 +82,7 @@
     [
       0.183,
       0.308,
+      0.223,
       0.388,
       0.401,
       1
@@ -72,13 +91,22 @@
   "correlationProvidedByUser": false,
   "provenance": {
     "method": "computed",
-    "source": "相関係数: api.nasdaq.com 実績価格（配当調整なし）→ 月次対数収益の Pearson。期待リターンとリスク σ: UBS Global Investment Returns Yearbook 2026 (1900-2025) 長期平均値。無リスク金利: FRED DGS10 平均値。",
+    "source": "相関係数: api.nasdaq.com 実終値（配当調整なし）→ 月次対数収益の Pearson。期待リターンとボラティリティは assetProvenance の出典。長期数値は市場全体の歴史平均であり、将来の予想値ではない。無リスク金利: FRED DGS10 の直近10年平均。",
+    "assetProvenance": {
+      "equity_us": "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 6.70% / ボラティリティ 16.47%。 参考: UBS GIRY 2026 米国株長期平均 8.8% p.a.(名目, 1900-2025)。",
+      "equity_jp": "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 9.00% / ボラティリティ 15.77%。 参考: UBS GIRY 2026 日本株長期平均 6.5% p.a.(名目, 1900-2025)。",
+      "equity_em": "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 7.20% / ボラティリティ 20.93%。 参考: UBS GIRY 2026 途上国株長期平均 6.9% p.a.(名目, 1900-2025)。",
+      "reit": "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 8.00% / ボラティリティ 17.40%。 参考: UBS GIRY 2026 REIT 長期平均 7.1% p.a.(名目, 1900-2025)。",
+      "gold": "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 4.00% / ボラティリティ 16.68%。 参考: UBS GIRY 2026 金長期平均 5.2% p.a.(名目, 1900-2025)。",
+      "bond": "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 4.60% / ボラティリティ 4.76%。 参考: UBS GIRY 2026 米国債長期平均 2.5% p.a.(名目, 1900-2025)。"
+    },
     "period": "2016-10..2026-09",
     "months": 120,
-    "fetchedAt": "2026-09-26T09:15:17.574Z",
+    "fetchedAt": "2026-09-26T10:57:43.832Z",
     "tickers": {
       "equity_us": "SPY",
       "equity_jp": "EWJ",
+      "equity_em": "VWO",
       "reit": "VNQ",
       "gold": "GLD",
       "bond": "IEF"
@@ -88,7 +116,7 @@
       "providedBy": "computed",
       "method": "pearson-on-monthly-log-returns",
       "source": "https://api.nasdaq.com/api/quote/<symbol>/historical",
-      "note": "120 个月的共通落户期间で算出。配当調整なし。"
+      "note": "120 ヶ月の共通期間のみで算出。配当調整なし。"
     }
   }
 }

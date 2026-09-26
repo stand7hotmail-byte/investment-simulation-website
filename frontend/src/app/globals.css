@@ -295,6 +295,27 @@ td:first-child input {
   color: #78350f;
 }
 
+
+.provenance-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  font-size: 0.78rem;
+}
+
+.provenance-table th,
+.provenance-table td {
+  border: 1px solid #fde68a;
+  padding: 4px 6px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.provenance-table th {
+  background: #fef3c7;
+  font-weight: 600;
+  white-space: nowrap;
+}
 .data-note {
   margin-top: 12px;
   padding: 10px 14px;
