@@ -18,6 +18,8 @@ const UNIVERSE = [
   { key: "equity_us", symbol: "SPY", name: "米国株インデックス" },
   { key: "equity_jp", symbol: "EWJ", name: "日本株インデックス" },
   { key: "equity_em", symbol: "VWO", name: "途上国株インデックス" },
+  { key: "reit_em", symbol: "VNQI", name: "途上国REIT（米除く世界）" },
+  { key: "bond_em", symbol: "VWOB", name: "途上国政府債インデックス" },
   { key: "reit", symbol: "VNQ", name: "先進国REIT" },
   { key: "gold", symbol: "GLD", name: "金（米ドル建て）" },
   { key: "bond", symbol: "IEF", name: "米国国債インデックス" },
@@ -31,6 +33,8 @@ const DOCUMENTED = {
   reit: { expectedReturn: 0.071, volatility: 0.155 },
   gold: { expectedReturn: 0.052, volatility: 0.15 },
   equity_em: { expectedReturn: 0.072, volatility: 0.2093 },
+  reit_em: { expectedReturn: 0.081, volatility: 0.1598 },
+  bond_em: { expectedReturn: 0.038, volatility: 0.0395 },
   bond: { expectedReturn: 0.025, volatility: 0.055 },
 };
 
@@ -209,6 +213,8 @@ async function main() {
         + " 参考: UBS GIRY 2026 途上国株長期平均 6.9% p.a.(名目, 1900-2025)。",
       reit: "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 8.00% / ボラティリティ 17.40%。"
         + " 参考: UBS GIRY 2026 REIT 長期平均 7.1% p.a.(名目, 1900-2025)。",
+  reit_em: "J.P. Morgan 2026 LTCMA (USD, 2025-09-30) の Asia Pacific Core Real Estate 行を流用 (複合リターン 8.10 / ボラティリティ 15.98%)。 参考: JPM 仮定に EM REIT 業種の行は存在しない。VNQI は米除く世界の REIT で、EM 単独の口径ではない。",
+  bond_em: "J.P. Morgan 2026 LTCMA (USD, 2025-09-30) の World ex-U.S. Government Bonds (ヘッジあり) 行を流用 (複合リターン 3.80 / ボラティリティ 3.95%)。 参考: VWOB はヘッジなしの USD 建て EM 政府債で、この値はヘッジあり前提。同じ JPM 仮定の Emerging Markets Sovereign Debt は 5.80 / 8.83%。",
       gold: "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 4.00% / ボラティリティ 16.68%。"
         + " 参考: UBS GIRY 2026 金長期平均 5.2% p.a.(名目, 1900-2025)。",
       bond: "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 4.60% / ボラティリティ 4.76%。"

@@ -54,14 +54,14 @@ investment-simulation-website/
 
 現在のパラメータは**実データから算出**されています。
 
-| 項目 | 値 | 出典 | 期間 |
-|---|---|---|---|
-| 相関係数 | 6x6（下記） | `api.nasdaq.com` 実終値 → 月次対数収益 → Pearson | 2016-10..2026-09（120ヶ月） |
-| 期待リターン・年率σ | 下表 | J.P. Morgan AM「2026 Long-Term Capital Market Assumptions」USD（2025-09-30 基準） | 長期前提 |
-| 無リスク金利 | 2.81% | FRED `DGS10` 平均 | 直近10年 |
+| パラメータ | 値 | 出典 |
+|---|---|---|
+| 相関係数 | 8x8（下記） | `api.nasdaq.com` 実終値 → 月次対数収益の Pearson。2016-10..2026-09（120ヶ月） |
+| 期待リターン・年率σ | 各アセットの値（下記） | J.P. Morgan AM「2026 Long-Term Capital Market Assumptions」USD マトリクス（2025-09-30 基準）の複合リターンとボラティリティ |
+| 無リスク金利 | 2.81% | FRED `DGS10` の直近10年平均 |
 
-相関係数の算出系列は SPY / EWJ / **VWO** / VNQ / GLD / IEF
-（米国株・日本株・**途上国株**・先進国REIT・金・米国国債）。
+相関係数の算出系列は SPY / EWJ / VWO / VNQI / VWOB / VNQ / GLD / IEF
+（米国株・日本株・途上国株・途上国REIT・途上国政府債・先進国REIT・金・米国国債）。
 `api.nasdaq.com` は**過去10年のみ**を返すため、相関には長期の局面が含まれません。
 
 ### 採用している値
@@ -70,27 +70,31 @@ investment-simulation-website/
 |---|---|---|---|
 | 米国株インデックス | SPY | 8.8% | 17.5% |
 | 日本株インデックス | EWJ | 6.5% | 21.4% |
-| **途上国株インデックス** | **VWO** | **7.2%** | **20.93%** |
+| 途上国株インデックス | VWO | 7.2% | 20.93% |
+| 途上国REIT（米除く世界） | VNQI | 8.1% | 15.98% |
+| 途上国政府債インデックス | VWOB | 3.8% | 3.95% |
 | 先進国REIT | VNQ | 7.1% | 15.5% |
 | 金（米ドル建て） | GLD | 5.2% | 15.0% |
 | 米国国債インデックス | IEF | 2.5% | 5.5% |
 
-### 相関係数（6x6）
+### 相関係数（8x8）
 
-| | SPY | EWJ | VWO | VNQ | GLD | IEF |
-|---|---|---|---|---|---|---|
-| SPY | 1.00 | 0.75 | 0.70 | 0.78 | 0.14 | 0.18 |
-| EWJ | 0.75 | 1.00 | 0.71 | 0.59 | 0.26 | 0.31 |
-| VWO | 0.70 | 0.71 | 1.00 | 0.60 | 0.37 | 0.22 |
-| VNQ | 0.78 | 0.59 | 0.60 | 1.00 | 0.21 | 0.39 |
-| GLD | 0.14 | 0.26 | 0.37 | 0.21 | 1.00 | 0.40 |
-| IEF | 0.18 | 0.31 | 0.22 | 0.39 | 0.40 | 1.00 |
+| | SPY | EWJ | VWO | VNQI | VWOB | VNQ | GLD | IEF |
+|---|---|---|---|---|---|---|---|---|
+| SPY | 1.00 | 0.75 | 0.70 | 0.70 | 0.71 | 0.78 | 0.14 | 0.18 |
+| EWJ | 0.75 | 1.00 | 0.71 | 0.74 | 0.67 | 0.59 | 0.26 | 0.31 |
+| VWO | 0.70 | 0.71 | 1.00 | 0.81 | 0.76 | 0.60 | 0.37 | 0.22 |
+| VNQI | 0.70 | 0.74 | 0.81 | 1.00 | 0.79 | 0.79 | 0.36 | 0.37 |
+| VWOB | 0.71 | 0.67 | 0.76 | 0.79 | 1.00 | 0.74 | 0.38 | 0.51 |
+| VNQ | 0.78 | 0.59 | 0.60 | 0.79 | 0.74 | 1.00 | 0.21 | 0.39 |
+| GLD | 0.14 | 0.26 | 0.37 | 0.36 | 0.38 | 0.21 | 1.00 | 0.40 |
+| IEF | 0.18 | 0.31 | 0.22 | 0.37 | 0.51 | 0.39 | 0.40 | 1.00 |
 
 取得ソース:
 
-- `api.nasdaq.com/api/quote/<symbol>/historical` — APIキー不要
-- `fred.stlouisfed.org/graph/fredgraph.csv` — APIキー不要
-- J.P. Morgan AM `2026 Long-Term Capital Market Assumptions` (USD matrix)
+- `api.nasdaq.com/api/quote/<symbol>/historical` — ETF 日次終値（APIキー不要）
+- `fred.stlouisfed.org/graph/fredgraph.csv` — 無リスク金利（APIキー不要）
+- J.P. Morgan `2026 Long-Term Capital Market Assumptions`（USD matrix）— 期待リターン・σ
 - UBS Global Investment Returns Yearbook 2026 — 長期実績平均の参照値（1900-2025）
 - Yahoo Finance 429（レート制限）で使用不可。Stooq 403。
 
@@ -99,7 +103,10 @@ investment-simulation-website/
 - 期待リターンとσは**歴史平均であり、将来の予想値ではない**。長期前提仅供参考。
 - 相関係数は実終値ベース（配当調整なし）で算出しており、分配込みでは値は変わる。
 - VWO は先進国を含まない純粋な途上国株インデックス。EWJ は米ドル建て。
+- **純粋な途上国 REIT の ETF は米国上場に存在しない**。VNQI は米を除く世界（先進国＋途上国）の不動産であり、EM REIT の純粋な代理ではない。
+- **VNQI / VWOB の期待リターン・σは流用値**。JPM マトリクスに対応業種の行が無いため、VNQI は Asia Pacific Core Real Estate（8.10 / 15.98）、VWOB は World ex-U.S. Government Bonds ヘッジあり（3.80 / 3.95）。同じ JPM 仮定の Emerging Markets Sovereign Debt は 5.80 / 8.83。
 - 数値は検証していない。投資判断に使用しないこと。
+
 
 ## 起動方法
 
