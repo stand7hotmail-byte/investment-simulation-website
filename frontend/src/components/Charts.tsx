@@ -1,0 +1,177 @@
+"use client";
+
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { formatAxisYen, formatPercent } from "@/lib/format";
+import type {
+  MonteCarloResponse,
+  PortfolioResponse,
+  ProjectionResponse,
+} from "@/lib/types";
+
+const yenTick = { formatter: (v: number) => formatAxisYen(v) };
+
+const yenTip = {
+  formatter: (v: unknown) => [`${Math.round(Number(v)).toLocaleString("ja-JP")}円`],
+};
+
+export function ProjectionChart({ data }: { data: ProjectionResponse }) {
+  const rows = data.years.map((year, i) => ({
+    year: year,
+    balance: data.balance[i],
+    invested: data.invested[i],
+  }));
+  return (
+    <ResponsiveContainer width="100%" height={320}>
+      <LineChart data={rows} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
+        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+        <XAxis dataKey="year" unit="年" />
+        <YAxis {...yenTick} width={64} />
+        <Tooltip {...yenTip} />
+        <Legend />
+        <Line
+          type="monotone"
+          dataKey="balance"
+          name="資産残高"
+          stroke="#2563eb"
+          strokeWidth={2.5}
+          dot={false}
+        />
+        <Line
+          type="monotone"
+          dataKey="invested"
+          name="元本"
+          stroke="#94a3b8"
+          strokeWidth={2}
+          strokeDasharray="5 4"
+          dot={false}
+        />
+      </LineChart>
+    </ResponsiveContainer>
+  );
+}
+
+export function MonteCarloChart({ data }: { data: MonteCarloResponse }) {
+  const rows = data.years.map((year, i) => ({
+    year: year,
+    p5: data.bands.p5[i],
+    p25: data.bands.p25[i],
+    p50: data.bands.p50[i],
+    p75: data.bands.p75[i],
+    p95: data.bands.p95[i],
+    mean: data.mean[i],
+  }));
+  return (
+    <ResponsiveContainer width="100%" height={340}>
+      <LineChart data={rows} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
+        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+        <XAxis dataKey="year" unit="年" />
+        <YAxis {...yenTick} width={64} />
+        <Tooltip {...yenTip} />
+        <Legend />
+        <Line type="monotone" dataKey="p95" name="楽観 95%" stroke="#16a34a" strokeWidth={1} dot={false} />
+        <Line type="monotone" dataKey="p75" name="75%" stroke="#4ade80" strokeWidth={1} strokeDasharray="4 3" dot={false} />
+        <Line type="monotone" dataKey="p50" name="中央値 50%" stroke="#2563eb" strokeWidth={2.5} dot={false} />
+        <Line type="monotone" dataKey="p25" name="25%" stroke="#86efac" strokeWidth={1} strokeDasharray="4 3" dot={false} />
+        <Line type="monotone" dataKey="p5" name="悲観 5%" stroke="#dc2626" strokeWidth={1} dot={false} />
+      </LineChart>
+    </ResponsiveContainer>
+  );
+}
+
+export function HistogramChart({ data }: { data: MonteCarloResponse }) {
+  const counts = data.histogram.counts;
+  const edges = data.histogram.edges;
+  const rows = counts.map((c, i) => ({
+    center: Math.round(((edges[i] + edges[i + 1]) / 2) / 1e4),
+    count: c,
+  }));
+  return (
+    <ResponsiveContainer width="100%" height={260}>
+      <BarChart data={rows} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
+        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+        <XAxis dataKey="center" unit="万円" />
+        <YAxis unit="回" width={48} />
+        <Tooltip
+          formatter={(v) => [`${Number(v)}回`]}
+          labelFormatter={(v) => `${Number(v)}万円`}
+        />
+        <ReferenceLine
+          x={Math.round(data.terminal.total_invested / 1e4)}
+          stroke="#dc2626"
+          strokeDasharray="5 4"
+          label={{ value: "元本", fill: "#dc2626", fontSize: 12, position: "top" }}
+        />
+        <Bar dataKey="count" name="回数" fill="#60a5fa" radius={[2, 2, 0, 0]} />
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
+export function ScatterChart({ data }: { data: PortfolioResponse }) {
+  const rows = [
+    ...data.frontier.map((p) => ({ vol: p.volatility, ret: p.expected_return })),
+    ...data.scatter.map((p) => ({ vol: p.volatility, ret: p.expected_return })),
+  ];
+  return (
+    <ResponsiveContainer width="100%" height={360}>
+      <LineChart data={rows} margin={{ top: 8, right: 16, bottom: 12, left: 0 }}>
+        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+        <XAxis
+          dataKey="vol"
+          type="number"
+          domain={["dataMin", "dataMax"]}
+          tickFormatter={(v) => formatPercent(v, 0)}
+          unit="%"
+          label={{ value: "リスク（年率σ）", position: "insideBottom", offset: -4, fontSize: 12 }}
+        />
+        <YAxis
+          dataKey="ret"
+          type="number"
+          domain={["dataMin", "dataMax"]}
+          tickFormatter={(v) => formatPercent(v, 0)}
+          unit="%"
+          label={{ value: "期待リターン", angle: -90, position: "insideLeft", fontSize: 12 }}
+          width={64}
+        />
+        <Tooltip
+          formatter={(v) => formatPercent(Number(v), 2)}
+          labelFormatter={() => ""}
+        />
+        <Legend />
+        <Line
+          dataKey="ret"
+          name="効率的フロンティア"
+          stroke="#16a34a"
+          strokeWidth={2.5}
+          dot={{ r: 3, fill: "#16a34a" }}
+        />
+        <Line
+          dataKey="ret"
+          name="ランダム構成"
+          stroke="none"
+          dot={{ r: 3, fill: "#93c5fd" }}
+          activeDot={false}
+        />
+        <ReferenceLine
+          x={data.volatility}
+          y={data.expected_return}
+          stroke="#f59e0b"
+          strokeDasharray="5 4"
+          label={{ value: "現在の構成", fill: "#f59e0b", fontSize: 12 }}
+        />
+      </LineChart>
+    </ResponsiveContainer>
+  );
+}

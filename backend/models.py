@@ -1,0 +1,31 @@
+from __future__ import annotations
+
+from pydantic import BaseModel, Field
+
+
+class Asset(BaseModel):
+    name: str = Field(min_length=1, max_length=40)
+    weight: float = Field(ge=0)
+    expected_return: float
+    volatility: float = Field(ge=0)
+
+
+class PortfolioRequest(BaseModel):
+    assets: list[Asset] = Field(min_length=1, max_length=30)
+    correlations: list[list[float]] | None = None
+    risk_free_rate: float = 0.0
+    scatter_points: int = Field(default=150, ge=0, le=2000)
+    frontier_points: int = Field(default=30, ge=0, le=200)
+
+
+class ProjectionRequest(BaseModel):
+    assets: list[Asset] = Field(min_length=1, max_length=30)
+    correlations: list[list[float]] | None = None
+    initial_investment: float = Field(default=0, ge=0)
+    monthly_contribution: float = Field(default=0, ge=0)
+    years: int = Field(default=20, ge=1, le=80)
+
+
+class MonteCarloRequest(ProjectionRequest):
+    simulations: int = Field(default=2000, ge=100, le=20000)
+    seed: int | None = None

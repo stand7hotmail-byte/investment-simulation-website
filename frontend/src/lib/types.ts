@@ -1,0 +1,80 @@
+export interface Asset {
+  name: string;
+  weight: number;
+  expectedReturn: number;
+  volatility: number;
+}
+
+export interface PortfolioRequest {
+  assets: {
+    name: string;
+    weight: number;
+    expected_return: number;
+    volatility: number;
+  }[];
+  correlations?: number[][];
+  riskFreeRate: number;
+  scatterPoints: number;
+  frontierPoints: number;
+}
+
+export interface ScatterPoint {
+  expected_return: number;
+  volatility: number;
+  is_target: boolean;
+}
+
+export interface PortfolioResponse {
+  assets: {
+    name: string;
+    expected_return: number;
+    volatility: number;
+    weight: number;
+  }[];
+  expected_return: number;
+  volatility: number;
+  sharpe: number | null;
+  diversification_ratio: number | null;
+  risk_contributions: number[];
+  correlation_matrix: number[][];
+  scatter: ScatterPoint[];
+  frontier: ScatterPoint[];
+}
+
+export interface ProjectionRequest extends PortfolioRequest {
+  initialInvestment: number;
+  monthlyContribution: number;
+  years: number;
+}
+
+export interface ProjectionResponse {
+  years: number[];
+  balance: number[];
+  invested: number[];
+  gain: number[];
+  total_invested: number;
+  final_balance: number;
+}
+
+export interface MonteCarloRequest extends ProjectionRequest {
+  simulations: number;
+  seed?: number;
+}
+
+export interface MonteCarloResponse {
+  years: number[];
+  bands: Record<string, number[]>;
+  mean: number[];
+  histogram: { counts: number[]; edges: number[] };
+  terminal: {
+    mean: number;
+    median: number;
+    p5: number;
+    p95: number;
+    min: number;
+    max: number;
+    total_invested: number;
+    prob_loss: number;
+    prob_double: number;
+  };
+}

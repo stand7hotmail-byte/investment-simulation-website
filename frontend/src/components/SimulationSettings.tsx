@@ -1,0 +1,96 @@
+"use client";
+
+export interface SimSettings {
+  initialInvestment: number;
+  monthlyContribution: number;
+  years: number;
+  simulations: number;
+}
+
+interface Props {
+  value: SimSettings;
+  onChange: (v: SimSettings) => void;
+}
+
+const num = (v: string, fallback = 0) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+};
+
+export default function SimulationSettings({ value, onChange }: Props) {
+  const set = <K extends keyof SimSettings>(k: K, v: SimSettings[K]) =>
+    onChange({ ...value, [k]: v });
+
+  return (
+    <section className="card">
+      <header className="card-head">
+        <h2>3. 積立シミュレーション条件</h2>
+      </header>
+      <div className="field-grid">
+        <label>
+          <span>初期投資額（円）</span>
+          <input
+            type="number"
+            min={0}
+            step={100000}
+            value={value.initialInvestment}
+            onChange={(e) =>
+              set("initialInvestment", Math.max(0, num(e.target.value)))
+            }
+          />
+        </label>
+        <label>
+          <span>毎月の積立額（円）</span>
+          <input
+            type="number"
+            min={0}
+            step={10000}
+            value={value.monthlyContribution}
+            onChange={(e) =>
+              set("monthlyContribution", Math.max(0, num(e.target.value)))
+            }
+          />
+        </label>
+        <label>
+          <span>積立期間（年）</span>
+          <input
+            type="number"
+            min={1}
+            max={80}
+            value={value.years}
+            onChange={(e) =>
+              set("years", Math.min(80, Math.max(1, num(e.target.value, 1))))
+            }
+          />
+        </label>
+        <label>
+          <span>モンテカルロ回数</span>
+          <input
+            type="number"
+            min={100}
+            max={20000}
+            step={500}
+            value={value.simulations}
+            onChange={(e) =>
+              set("simulations", Math.min(20000, Math.max(100, num(e.target.value, 2000))))
+            }
+          />
+        </label>
+      </div>
+      <div className="quick-row">
+        <span>積立額クイック:</span>
+        {[0, 30000, 50000, 100000, 200000].map((v) => (
+          <button key={v} onClick={() => set("monthlyContribution", v)}>
+            {v === 0 ? "0" : `${v / 10000}万円`}
+          </button>
+        ))}
+        <span>期間:</span>
+        {[10, 20, 30, 40].map((v) => (
+          <button key={v} onClick={() => set("years", v)}>
+            {v}年
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}

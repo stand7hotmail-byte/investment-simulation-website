@@ -1,0 +1,222 @@
+from __future__ import annotations
+
+import numpy as np
+from scipy.optimize import minimize
+
+MONTHS_PER_YEAR = 12
+
+
+def prepare_correlation(raw, n: int) -> np.ndarray:
+    if raw is None:
+        return np.eye(n)
+    corr = np.asarray(raw, dtype=float)
+    if corr.shape != (n, n):
+        raise ValueError(f"correlations must be {n}x{n}, got {corr.shape}")
+    corr = (corr + corr.T) / 2.0
+    corr = np.clip(corr, -1.0, 1.0)
+    eigvals, eigvecs = np.linalg.eigh(corr)
+    if eigvals.min() < 1e-10:
+        eigvals = np.clip(eigvals, 1e-10, None)
+        corr = eigvecs @ np.diag(eigvals) @ eigvecs.T
+        scale = np.sqrt(np.diag(corr))
+        corr = corr / np.outer(scale, scale)
+        np.fill_diagonal(corr, 1.0)
+    return corr
+
+
+def normalize_weights(assets) -> np.ndarray:
+    w = np.array([a.weight for a in assets], dtype=float)
+    total = w.sum()
+    if total <= 0:
+        return np.ones_like(w) / len(w)
+    return w / total
+
+
+def portfolio_stats(assets, correlations=None, risk_free_rate: float = 0.0) -> dict:
+    n = len(assets)
+    w = normalize_weights(assets)
+    mu = np.array([a.expected_return for a in assets], dtype=float)
+    sigma = np.array([a.volatility for a in assets], dtype=float)
+    corr = prepare_correlation(correlations, n)
+    cov = np.outer(sigma, sigma) * corr
+
+    variance = float(w @ cov @ w)
+    volatility = float(np.sqrt(max(variance, 0.0)))
+    expected_return = float(w @ mu)
+    sharpe = (
+        (expected_return - risk_free_rate) / volatility
+        if volatility > 1e-12
+        else None
+    )
+
+    weighted_avg_vol = float(w @ sigma)
+    if volatility > 1e-12:
+        marginal = (cov @ w) / volatility
+        risk_contrib = w * marginal
+    else:
+        risk_contrib = np.zeros(n)
+    contrib_total = float(risk_contrib.sum())
+
+    return {
+        "weights": w,
+        "cov": cov,
+        "correlation": corr,
+        "expected_return": expected_return,
+        "volatility": volatility,
+        "sharpe": sharpe,
+        "diversification_ratio": (
+            weighted_avg_vol / volatility if volatility > 1e-12 else None
+        ),
+        "risk_contributions": (
+            (risk_contrib / contrib_total).tolist()
+            if contrib_total > 1e-12
+            else w.tolist()
+        ),
+    }
+
+
+def _stats(w, mu, cov) -> tuple[float, float]:
+    return float(w @ mu), float(np.sqrt(max(float(w @ cov @ w), 0.0)))
+
+
+def random_portfolios(stats: dict, count: int, seed: int = 7) -> list[dict]:
+    if count <= 0:
+        return []
+    mu = np.asarray(stats["_mu"], dtype=float)
+    cov = stats["cov"]
+    n = len(mu)
+    rng = np.random.default_rng(seed)
+    out = []
+    for w in rng.dirichlet(np.ones(n), size=count):
+        ret, vol = _stats(w, mu, cov)
+        out.append({"expected_return": ret, "volatility": vol, "is_target": False})
+    return out
+
+
+def efficient_frontier(stats: dict, count: int) -> list[dict]:
+    if count <= 0:
+        return []
+    mu = np.asarray(stats["_mu"], dtype=float)
+    cov = stats["cov"]
+    n = len(mu)
+    targets = np.linspace(float(mu.min()), float(mu.max()), count)
+    bounds = [(0.0, 1.0)] * n
+    simplex = {"type": "eq", "fun": lambda x: float(np.sum(x)) - 1.0}
+    out = []
+    for target in targets:
+        constraints = (
+            simplex,
+            {"type": "eq", "fun": lambda x, t=target: float(x @ mu) - t},
+        )
+        res = minimize(
+            lambda x: float(x @ cov @ x),
+            x0=np.ones(n) / n,
+            bounds=bounds,
+            constraints=constraints,
+            method="SLSQP",
+            options={"maxiter": 300, "ftol": 1e-14},
+        )
+        w = np.clip(res.x, 0.0, 1.0)
+        if w.sum() <= 0:
+            continue
+        w = w / w.sum()
+        out.append(
+            {
+                "expected_return": float(w @ mu),
+                "volatility": float(np.sqrt(max(float(w @ cov @ w), 0.0))),
+            }
+        )
+    return out
+
+
+def monthly_growth_rate(annual_return: float) -> float:
+    if annual_return <= -1.0:
+        return -1.0 / MONTHS_PER_YEAR
+    return (1.0 + annual_return) ** (1.0 / MONTHS_PER_YEAR) - 1.0
+
+
+def project(
+    expected_return: float,
+    years: int,
+    initial_investment: float,
+    monthly_contribution: float,
+) -> dict:
+    growth = monthly_growth_rate(expected_return)
+    balance = float(initial_investment)
+    invested = float(initial_investment)
+    rows = [{"year": 0, "balance": balance, "invested": invested, "gain": 0.0}]
+    for year in range(1, years + 1):
+        for _ in range(MONTHS_PER_YEAR):
+            balance = balance * (1.0 + growth) + monthly_contribution
+            invested += monthly_contribution
+        rows.append(
+            {"year": year, "balance": balance, "invested": invested, "gain": balance - invested}
+        )
+    return {
+        "years": list(range(years + 1)),
+        "balance": [round(r["balance"], 2) for r in rows],
+        "invested": [round(r["invested"], 2) for r in rows],
+        "gain": [round(r["gain"], 2) for r in rows],
+        "total_invested": round(invested, 2),
+        "final_balance": round(balance, 2),
+    }
+
+
+def monte_carlo(
+    expected_return: float,
+    volatility: float,
+    years: int,
+    initial_investment: float,
+    monthly_contribution: float,
+    simulations: int,
+    seed: int | None = None,
+    chunk: int = 2000,
+) -> dict:
+    months = years * MONTHS_PER_YEAR
+    rng = np.random.default_rng(seed)
+    drift = monthly_growth_rate(expected_return)
+    sigma_monthly = volatility / np.sqrt(MONTHS_PER_YEAR)
+
+    yearly = np.empty((simulations, years + 1), dtype=float)
+    yearly[:, 0] = initial_investment
+    done = 0
+    while done < simulations:
+        size = min(chunk, simulations - done)
+        shocks = rng.standard_normal((size, months))
+        growth = np.cumprod(1.0 + drift + sigma_monthly * shocks, axis=1)
+        prev = np.concatenate([np.ones((size, 1)), growth[:, :-1]], axis=1)
+        balance = initial_investment * growth + monthly_contribution * np.cumsum(
+            growth / prev, axis=1
+        )
+        yearly[done : done + size, 1:] = balance[:, MONTHS_PER_YEAR - 1 :: MONTHS_PER_YEAR]
+        done += size
+
+    percentiles = {
+        f"p{p}": np.percentile(yearly, p, axis=0).round(2).tolist()
+        for p in (5, 25, 50, 75, 95)
+    }
+    mean_line = yearly.mean(axis=0).round(2).tolist()
+    terminal = yearly[:, -1]
+    invested = initial_investment + monthly_contribution * months
+    counts, edges = np.histogram(terminal, bins=50)
+
+    return {
+        "years": list(range(years + 1)),
+        "bands": percentiles,
+        "mean": mean_line,
+        "histogram": {
+            "counts": counts.tolist(),
+            "edges": edges.round(2).tolist(),
+        },
+        "terminal": {
+            "mean": round(float(terminal.mean()), 2),
+            "median": round(float(np.median(terminal)), 2),
+            "p5": round(float(np.percentile(terminal, 5)), 2),
+            "p95": round(float(np.percentile(terminal, 95)), 2),
+            "min": round(float(terminal.min()), 2),
+            "max": round(float(terminal.max()), 2),
+            "total_invested": round(float(invested), 2),
+            "prob_loss": round(float((terminal < invested).mean()), 4),
+            "prob_double": round(float((terminal >= invested * 2).mean()), 4),
+        },
+    }

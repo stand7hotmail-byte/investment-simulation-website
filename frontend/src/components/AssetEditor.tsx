@@ -1,0 +1,126 @@
+"use client";
+
+import { PALETTE } from "@/lib/defaults";
+import type { Asset } from "@/lib/types";
+
+interface Props {
+  assets: Asset[];
+  onChange: (assets: Asset[]) => void;
+}
+
+const num = (v: string) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+};
+
+const round2 = (v: number) => Math.round(v * 100) / 100;
+
+export default function AssetEditor({ assets, onChange }: Props) {
+  const totalWeight = assets.reduce((s, a) => s + a.weight, 0);
+  const set = (i: number, patch: Partial<Asset>) =>
+    onChange(assets.map((a, j) => (i === j ? { ...a, ...patch } : a)));
+
+  return (
+    <section className="card">
+      <header className="card-head">
+        <h2>1. アセット構成</h2>
+        <span className={`badge ${totalWeight > 0 ? "" : "warn"}`}>
+          重みの合計: {totalWeight.toFixed(0)}%
+        </span>
+      </header>
+      <p className="hint">
+        重みは合計が100%でなくても、構成比に比例して自動正規化されます。
+      </p>
+      <div className="table-scroll">
+        <table className="asset-table">
+          <thead>
+            <tr>
+              <th style={{ width: "26%" }}>アセット</th>
+              <th>重み %</th>
+              <th>期待リターン %</th>
+              <th>リスク（年率σ）%</th>
+              <th style={{ width: 40 }}></th>
+            </tr>
+          </thead>
+          <tbody>
+            {assets.map((a, i) => (
+              <tr key={i}>
+                <td>
+                  <span
+                    className="dot"
+                    style={{ background: PALETTE[i % PALETTE.length] }}
+                  />
+                  <input
+                    value={a.name}
+                    onChange={(e) => set(i, { name: e.target.value })}
+                    aria-label="アセット名"
+                  />
+                </td>
+                <td>
+                  <input
+                    type="number"
+                    value={a.weight}
+                    min={0}
+                    step={1}
+                    onChange={(e) => set(i, { weight: num(e.target.value) })}
+                    aria-label="重み"
+                  />
+                </td>
+                <td>
+                  <input
+                    type="number"
+                    value={round2(a.expectedReturn * 100)}
+                    step={0.1}
+                    onChange={(e) =>
+                      set(i, { expectedReturn: num(e.target.value) / 100 })
+                    }
+                    aria-label="期待リターン"
+                  />
+                </td>
+                <td>
+                  <input
+                    type="number"
+                    value={round2(a.volatility * 100)}
+                    step={0.1}
+                    onChange={(e) =>
+                      set(i, { volatility: num(e.target.value) / 100 })
+                    }
+                    aria-label="リスク"
+                  />
+                </td>
+                <td>
+                  <button
+                    className="icon-btn"
+                    disabled={assets.length <= 2}
+                    onClick={() =>
+                      onChange(assets.filter((_, j) => j !== i))
+                    }
+                    aria-label="削除"
+                  >
+                    ×
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <button
+        className="add-btn"
+        onClick={() =>
+          onChange([
+            ...assets,
+            {
+              name: `アセット${assets.length + 1}`,
+              weight: 10,
+              expectedReturn: 0.05,
+              volatility: 0.15,
+            },
+          ])
+        }
+      >
+        + アセットを追加
+      </button>
+    </section>
+  );
+}

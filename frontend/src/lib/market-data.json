@@ -1,0 +1,94 @@
+{
+  "assets": [
+    {
+      "name": "米国株インデックス",
+      "ticker": "SPY",
+      "expectedReturn": 0.088,
+      "volatility": 0.175
+    },
+    {
+      "name": "日本株インデックス",
+      "ticker": "EWJ",
+      "expectedReturn": 0.065,
+      "volatility": 0.214
+    },
+    {
+      "name": "先進国REIT",
+      "ticker": "VNQ",
+      "expectedReturn": 0.071,
+      "volatility": 0.155
+    },
+    {
+      "name": "金（米ドル建て）",
+      "ticker": "GLD",
+      "expectedReturn": 0.052,
+      "volatility": 0.15
+    },
+    {
+      "name": "米国国債インデックス",
+      "ticker": "IEF",
+      "expectedReturn": 0.025,
+      "volatility": 0.055
+    }
+  ],
+  "riskFreeRate": 0.028146813268729066,
+  "correlation": [
+    [
+      1,
+      0.747,
+      0.784,
+      0.138,
+      0.183
+    ],
+    [
+      0.747,
+      1,
+      0.59,
+      0.258,
+      0.308
+    ],
+    [
+      0.784,
+      0.59,
+      1,
+      0.21,
+      0.388
+    ],
+    [
+      0.138,
+      0.258,
+      0.21,
+      1,
+      0.401
+    ],
+    [
+      0.183,
+      0.308,
+      0.388,
+      0.401,
+      1
+    ]
+  ],
+  "correlationProvidedByUser": false,
+  "provenance": {
+    "method": "computed",
+    "source": "相関係数: api.nasdaq.com 実績価格（配当調整なし）→ 月次対数収益の Pearson。期待リターンとリスク σ: UBS Global Investment Returns Yearbook 2026 (1900-2025) 長期平均値。無リスク金利: FRED DGS10 平均値。",
+    "period": "2016-10..2026-09",
+    "months": 120,
+    "fetchedAt": "2026-09-26T09:15:17.574Z",
+    "tickers": {
+      "equity_us": "SPY",
+      "equity_jp": "EWJ",
+      "reit": "VNQ",
+      "gold": "GLD",
+      "bond": "IEF"
+    },
+    "note": "相関係数は実際の時系列から算出。ただし nasdaq.com API は過去10年のみを返すため長期の相関は含まれない。数値は検証していない。",
+    "correlation": {
+      "providedBy": "computed",
+      "method": "pearson-on-monthly-log-returns",
+      "source": "https://api.nasdaq.com/api/quote/<symbol>/historical",
+      "note": "120 个月的共通落户期间で算出。配当調整なし。"
+    }
+  }
+}
