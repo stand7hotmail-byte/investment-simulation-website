@@ -3,6 +3,9 @@ export interface Asset {
   weight: number;
   expectedReturn: number;
   volatility: number;
+  expenseRatio?: number;
+  yield?: number;
+  totalAssets?: number;
 }
 
 export interface PortfolioRequest {

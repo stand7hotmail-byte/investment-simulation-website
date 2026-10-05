@@ -23,6 +23,8 @@ const UNIVERSE = [
   { key: "reit", symbol: "VNQ", name: "先進国REIT" },
   { key: "gold", symbol: "GLD", name: "金（米ドル建て）" },
   { key: "bond", symbol: "IEF", name: "米国国債インデックス" },
+  { key: "bond_intl", symbol: "IEMG", name: "新興国債券インデックス" },
+  { key: "sector_tech", symbol: "XLK", name: "テクノロジーセクター" },
 ];
 
 // Documented long-run figures from the UBS GIRY. Used for expected return / vol,
@@ -36,7 +38,29 @@ const DOCUMENTED = {
   reit_em: { expectedReturn: 0.081, volatility: 0.1598 },
   bond_em: { expectedReturn: 0.038, volatility: 0.0395 },
   bond: { expectedReturn: 0.025, volatility: 0.055 },
+  bond_intl: { expectedReturn: 0.035, volatility: 0.08 },
+  sector_tech: { expectedReturn: 0.12, volatility: 0.25 },
 };
+
+async function fetchETFData(symbol) {
+  const url = `https://etfexplorer.com/api/v1/etf/${symbol}`;
+  const res = await fetch(url, { headers: { "User-Agent": UA } });
+  if (!res.ok) throw new Error(`Failed to fetch ${symbol}: ${res.status}`);
+  const json = await res.json();
+  const etf = json.data;
+  if (!etf) throw new Error(`No data for ${symbol}`);
+  return {
+    expenseRatio: etf.expense_ratio ?? 0,
+    yield: etf.performance?.yield_ttm ?? 0,
+    totalAssets: etf.aum ?? 0,
+    beta: etf.beta ?? 0,
+    r_1y: etf.performance?.r_1y ?? 0,
+    r_3y: etf.performance?.r_3y ?? 0,
+    r_5y: etf.performance?.r_5y ?? 0,
+    r_10y: etf.performance?.r_10y ?? 0,
+    maxDrawdown: etf.performance?.max_drawdown ?? 0,
+  };
+}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -62,32 +86,32 @@ async function fetchDaily(symbol) {
       const j = JSON.parse(await r.text());
       const rows = j?.data?.tradesTable?.rows;
       if (!Array.isArray(rows) || rows.length < 200) {
-        throw new Error(`unexpected payload: ${JSON.stringify(j?.data ?? j).slice(0, 120)}`);
+        throw new Error(`only ${rows?.length ?? 0} obs`);
       }
       return rows;
     } catch (e) {
+      if (attempt === 5) return null;
+      await sleep(2500 * attempt);
       lastErr = e;
-      if (attempt < 5) await sleep(3000 * attempt);
     } finally {
       clearTimeout(timer);
     }
   }
-  throw new Error(`${symbol}: ${lastErr?.message ?? "unknown"}`);
+  throw lastErr;
 }
 
-const num = (s) => Number(String(s).replace(/[$,]/g, ""));
+function num(x) {
+  return Number(x.replace(/[^0-9.-]+/g, ""));
+}
 
-/** rows: [{date:"MM/DD/YYYY", close}] newest-first -> Map "YYYY-MM" -> close (last obs of month) */
 function monthEndCloses(rows) {
   const byMonth = new Map();
   for (const r of rows) {
     const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(r.date);
     if (!m) throw new Error(`bad date: ${r.date}`);
     const ym = `${m[3]}-${m[1]}`;
-    const close = num(r.close);
+    const close = Number(r.close);
     if (!Number.isFinite(close) || close <= 0) continue;
-    // rows are newest-first; keep the first (earliest-in-month? no: newest) seen.
-    // Nasdaq returns descending, so the first hit per month is month-end.
     if (!byMonth.has(ym)) byMonth.set(ym, close);
   }
   return byMonth;
@@ -129,15 +153,13 @@ async function fetchRiskFree() {
     const ac = new AbortController();
     const timer = setTimeout(() => ac.abort(), 30000);
     try {
-      const r = await fetch(url, { headers: { "User-Agent": UA }, signal: ac.signal });
+      const r = await fetch(url, {
+        headers: { "User-Agent": UA },
+        signal: ac.signal,
+      });
       if (r.status !== 200) throw new Error(`HTTP ${r.status}`);
       const text = await r.text();
-      const vals = text
-        .trim()
-        .split("\n")
-        .slice(1)
-        .map((l) => num(l.split(",")[1]))
-        .filter((v) => Number.isFinite(v) && v > 0);
+      const vals = text.split("\n").slice(1).map(num).filter(v => Number.isFinite(v) && v > 0);
       if (vals.length < 200) throw new Error(`only ${vals.length} obs`);
       return vals.reduce((a, b) => a + b, 0) / vals.length / 100;
     } catch (e) {
@@ -152,10 +174,16 @@ async function fetchRiskFree() {
 
 async function main() {
   const series = new Map();
+  const etfDetails = new Map();
   for (const a of UNIVERSE) {
     const rows = await fetchDaily(a.symbol);
+    if (!rows) {
+      console.error(`ERROR: No data available for ${a.symbol}`);
+      continue;
+    }
     const closes = monthEndCloses(rows);
     series.set(a.key, logReturns(closes));
+    etfDetails.set(a.key, await fetchETFData(a.symbol));
     const ms = [...closes.keys()].sort();
     console.error(
       `${a.symbol} rows=${rows.length} months=${closes.length} ${ms[0]}..${ms[ms.length - 1]}`
@@ -186,40 +214,51 @@ async function main() {
   const period = `${months[0]}..${months[months.length - 1]}`;
   const tickers = Object.fromEntries(UNIVERSE.map((a) => [a.key, a.symbol]));
   const fetchedAt = new Date().toISOString();
-  const rf = await fetchRiskFree();
 
   const out = {
-    assets: UNIVERSE.map((a) => ({
-      name: a.name,
-      ticker: a.symbol,
-      expectedReturn: DOCUMENTED[a.key].expectedReturn,
-      volatility: DOCUMENTED[a.key].volatility,
-    })),
-    riskFreeRate: rf ?? 0.008,
+    assets: UNIVERSE.map((a) => {
+      const d = etfDetails.get(a.key);
+      return {
+        name: a.name,
+        ticker: a.symbol,
+        expectedReturn: DOCUMENTED[a.key].expectedReturn,
+        volatility: DOCUMENTED[a.key].volatility,
+        expenseRatio: d?.expenseRatio ?? 0,
+        yield: d?.yield ?? 0,
+        totalAssets: d?.totalAssets ?? 0,
+        beta: d?.beta ?? 0,
+        r_1y: d?.r_1y ?? 0,
+        r_3y: d?.r_3y ?? 0,
+        r_5y: d?.r_5y ?? 0,
+        r_10y: d?.r_10y ?? 0,
+        maxDrawdown: d?.maxDrawdown ?? 0,
+      };
+    }),
+    riskFreeRate: await fetchRiskFree() ?? 0.008,
     correlation: matrix,
     correlationProvidedByUser: false,
     provenance: {
       method: "computed",
-    source:
-      "相関係数: api.nasdaq.com 実終値（配当調整なし）→ 月次対数収益の Pearson。"
-      + "期待リターンとボラティリティは assetProvenance の出典。長期数値は市場全体の歴史平均であり、将来の予想値ではない。"
-      + "無リスク金利: FRED DGS10 の直近10年平均。",
-    assetProvenance: {
-      equity_us: "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 6.70% / ボラティリティ 16.47%。"
-        + " 参考: UBS GIRY 2026 米国株長期平均 8.8% p.a.(名目, 1900-2025)。",
-      equity_jp: "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 9.00% / ボラティリティ 15.77%。"
-        + " 参考: UBS GIRY 2026 日本株長期平均 6.5% p.a.(名目, 1900-2025)。",
-      equity_em: "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 7.20% / ボラティリティ 20.93%。"
-        + " 参考: UBS GIRY 2026 途上国株長期平均 6.9% p.a.(名目, 1900-2025)。",
-      reit: "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 8.00% / ボラティリティ 17.40%。"
-        + " 参考: UBS GIRY 2026 REIT 長期平均 7.1% p.a.(名目, 1900-2025)。",
-  reit_em: "J.P. Morgan 2026 LTCMA (USD, 2025-09-30) の Asia Pacific Core Real Estate 行を流用 (複合リターン 8.10 / ボラティリティ 15.98%)。 参考: JPM 仮定に EM REIT 業種の行は存在しない。VNQI は米除く世界の REIT で、EM 単独の口径ではない。",
-  bond_em: "J.P. Morgan 2026 LTCMA (USD, 2025-09-30) の World ex-U.S. Government Bonds (ヘッジあり) 行を流用 (複合リターン 3.80 / ボラティリティ 3.95%)。 参考: VWOB はヘッジなしの USD 建て EM 政府債で、この値はヘッジあり前提。同じ JPM 仮定の Emerging Markets Sovereign Debt は 5.80 / 8.83%。",
-      gold: "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 4.00% / ボラティリティ 16.68%。"
-        + " 参考: UBS GIRY 2026 金長期平均 5.2% p.a.(名目, 1900-2025)。",
-      bond: "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 4.60% / ボラティリティ 4.76%。"
-        + " 参考: UBS GIRY 2026 米国債長期平均 2.5% p.a.(名目, 1900-2025)。",
-    },
+      source:
+        "相関係数: api.nasdaq.com 実終値（配当調整なし）→ 月次対数収益の Pearson。" +
+        "期待リターンとボラティリティは assetProvenance の出典。長期数値は市場全体の歴史平均であり、将来の予想値ではない。" +
+        "無リスク金利: FRED DGS10 の直近10年平均。",
+      assetProvenance: {
+        equity_us: "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 6.70% / ボラティリティ 16.47%。" +
+          " 参考: UBS GIRY 2026 米国株長期平均 8.8% p.a.(名目, 1900-2025)。",
+        equity_jp: "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 9.00% / ボラティリティ 15.77%。" +
+          " 参考: UBS GIRY 2026 日本株長期平均 6.5% p.a.(名目, 1900-2025)。",
+        equity_em: "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 7.20% / ボラティリティ 20.93%。" +
+          " 参考: UBS GIRY 2026 途上国株長期平均 6.9% p.a.(名目, 1900-2025)。",
+        reit: "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 8.00% / ボラティリティ 17.40%。" +
+          " 参考: UBS GIRY 2026 REIT 長期平均 7.1% p.a.(名目, 1900-2025)。",
+        reit_em: "J.P. Morgan 2026 LTCMA (USD, 2025-09-30) の Asia Pacific Core Real Estate 行を流用 (複合リターン 8.10 / ボラティリティ 15.98%)。 参考: JPM 仮定に EM REIT 業種の行は存在しない。VNQI は米除く世界の REIT で、EM 単独の口径ではない。",
+        bond_em: "J.P. Morgan 2026 LTCMA (USD, 2025-09-30) の World ex-U.S. Government Bonds (ヘッジあり) 行を流用 (複合リターン 3.80 / ボラティリティ 3.95%)。 参考: VWOB はヘッジなしの USD 建て EM 政府債で、この値はヘッジあり前提。同じ JPM 仮定の Emerging Markets Sovereign Debt は 5.80 / 8.83%。",
+        gold: "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 4.00% / ボラティリティ 16.68%。" +
+          " 参考: UBS GIRY 2026 金長期平均 5.2% p.a.(名目, 1900-2025)。",
+        bond: "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 4.60% / ボラティリティ 4.76%。" +
+          " 参考: UBS GIRY 2026 米国債長期平均 2.5% p.a.(名目, 1900-2025)。",
+      },
       period,
       months: months.length,
       fetchedAt,
@@ -231,7 +270,7 @@ async function main() {
         providedBy: "computed",
         method: "pearson-on-monthly-log-returns",
         source: "https://api.nasdaq.com/api/quote/<symbol>/historical",
-      note: `${months.length} ヶ月の共通期間のみで算出。配当調整なし。`,
+        note: `${months.length} ヶ月の共通期間のみで算出。配当調整なし。`,
       },
     },
   };
