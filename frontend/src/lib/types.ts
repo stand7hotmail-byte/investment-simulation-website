@@ -6,6 +6,12 @@ export interface Asset {
   expenseRatio?: number;
   yield?: number;
   totalAssets?: number;
+  beta?: number;
+  maxDrawdown?: number;
+  r_1y?: number;
+  r_3y?: number;
+  r_5y?: number;
+  r_10y?: number;
 }
 
 export interface PortfolioRequest {
