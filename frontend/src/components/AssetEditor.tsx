@@ -21,11 +21,11 @@ export default function AssetEditor({ assets, onChange }: Props) {
     onChange(assets.map((a, j) => (i === j ? { ...a, ...patch } : a)));
 
   return (
-    <section className="card">
+    <section className="card" aria-label="アセット構成">
       <header className="card-head">
         <h2>1. アセット構成</h2>
-        <span className={`badge ${totalWeight > 0 ? "" : "warn"}`}>
-          重みの合計: {totalWeight.toFixed(0)}%
+        <span className={`badge ${Math.abs(totalWeight - 100) < 0.1 ? "ok" : "warn"}`} aria-live="polite">
+          重みの合計: {totalWeight.toFixed(1)}%
         </span>
       </header>
       <p className="hint">

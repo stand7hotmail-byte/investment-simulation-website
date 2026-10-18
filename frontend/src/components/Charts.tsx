@@ -33,7 +33,8 @@ export function ProjectionChart({ data }: { data: ProjectionResponse }) {
     invested: data.invested[i],
   }));
   return (
-    <ResponsiveContainer width="100%" height={320}>
+    <figure className="card chart-figure" aria-label="積立資産推移">
+      <ResponsiveContainer width="100%" height={320}>
       <LineChart data={rows} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
         <XAxis dataKey="year" unit="年" />
@@ -59,6 +60,8 @@ export function ProjectionChart({ data }: { data: ProjectionResponse }) {
         />
       </LineChart>
     </ResponsiveContainer>
+    <figcaption>期待リターン実現時の理論残高（元本比較含む）</figcaption>
+    </figure>
   );
 }
 

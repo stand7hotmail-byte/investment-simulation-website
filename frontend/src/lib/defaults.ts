@@ -53,7 +53,7 @@ export const MARKET_TICKER_KEYS = Object.keys(
 ) as Array<keyof typeof MARKET.provenance.tickers>;
 
 /** Default weight split applied whatever asset universe data file provides. */
-const DEFAULT_WEIGHTS: number[] = [35, 15, 10, 5, 5, 10, 10, 10];
+const DEFAULT_WEIGHTS: number[] = [20, 15, 10, 10, 10, 10, 10, 5, 5, 5];
 
 export const DEFAULT_ASSETS: Asset[] = MARKET.assets.map((a, i) => ({
   name: a.name,

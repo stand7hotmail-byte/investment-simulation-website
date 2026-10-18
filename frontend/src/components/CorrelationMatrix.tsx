@@ -16,7 +16,7 @@ export default function CorrelationMatrix({ matrix, names, onChange }: Props) {
   };
 
   return (
-    <section className="card">
+    <section className="card" aria-label="相関行列編集">
       <header className="card-head">
         <h2>2. アセット間の相関係数</h2>
         

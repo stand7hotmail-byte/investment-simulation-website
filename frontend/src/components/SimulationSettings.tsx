@@ -22,7 +22,7 @@ export default function SimulationSettings({ value, onChange }: Props) {
     onChange({ ...value, [k]: v });
 
   return (
-    <section className="card">
+    <section className="card" aria-label="積立条件設定">
       <header className="card-head">
         <h2>3. 積立シミュレーション条件</h2>
       </header>
