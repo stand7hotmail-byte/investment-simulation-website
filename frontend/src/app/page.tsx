@@ -339,26 +339,15 @@ export default function Home() {
         <br />
         <strong>期待リターンとボラティリティの出典（アセット別）</strong>
         <div style={{overflowX:'auto'}}>
-        <table className="provenance-table">
-          <thead>
-            <tr>
-              <th>アセット</th>
-              <th>期待リターン</th>
-              <th>ボラティリティ</th>
-              <th>出典</th>
-            </tr>
-          </thead>
-          <tbody>
-            {DEFAULT_ASSETS.map((a, i) => (
-              <tr key={a.name}>
-                <td>{a.name}</td>
-                <td>{(a.expectedReturn * 100).toFixed(1)}%</td>
-                <td>{(a.volatility * 100).toFixed(1)}%</td>
-                <td>{(MARKET.provenance.assetProvenance[MARKET_TICKER_KEYS[i]] ?? "—").slice(0, 120)}...</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        {DEFAULT_ASSETS.map((a, i) => (
+          <div key={a.name} style={{marginBottom:8,borderBottom:'1px solid #fde68a',paddingBottom:4,fontSize:0.78rem}}>
+            <strong>{a.name}</strong>
+            <div>期待リターン {(a.expectedReturn*100).toFixed(1)}% / ボラティリティ {(a.volatility*100).toFixed(1)}%</div>
+            <div style={{color:'#666',fontSize:0.7rem}}>
+              出典: {(MARKET.provenance.assetProvenance[MARKET_TICKER_KEYS[i]] ?? "—").slice(0,160)}...
+            </div>
+          </div>
+        ))}
         </div>
         <br />
         ※期待リターンとσは歴史平均であり、将来の予想値ではありません。
