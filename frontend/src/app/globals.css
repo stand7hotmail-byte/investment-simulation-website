@@ -298,10 +298,13 @@ td:first-child input {
 
 .provenance-table {
   width: 100%;
+  max-width: 100%;
   border-collapse: collapse;
   margin-top: 8px;
   font-size: 0.78rem;
   table-layout: fixed;
+  overflow-x: auto;
+  display: table;
 }
 
 .provenance-table td,
