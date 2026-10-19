@@ -343,7 +343,7 @@ export default function Home() {
             <div key={a.name} style={{marginBottom:8,borderBottom:'1px solid #fde68a',paddingBottom:4,fontSize:'0.78rem'}}>
             <strong>{a.name}</strong>
             <div>期待リターン {(a.expectedReturn*100).toFixed(1)}% / ボラティリティ {(a.volatility*100).toFixed(1)}%</div>
-            <div style={{color:'#666',fontSize:0.7rem}}>
+            <div style={{color:'#666',fontSize:'0.7rem'}}>
               出典: {(MARKET.provenance.assetProvenance[MARKET_TICKER_KEYS[i]] ?? "—").slice(0,160)}...
             </div>
           </div>
