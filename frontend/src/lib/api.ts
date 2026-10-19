@@ -9,6 +9,7 @@ export function toPayload<T extends Record<string, unknown>>(input: T) {
 }
 
 async function post<T>(path: string, body: unknown): Promise<T> {
+  console.log("[DEBUG-API] POST", path, body);
   const res = await fetch(`${BASE}${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

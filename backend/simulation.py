@@ -140,6 +140,7 @@ def project(
     years: int,
     initial_investment: float,
     monthly_contribution: float,
+    volatility: float = 0.0,
 ) -> dict:
     growth = monthly_growth_rate(expected_return)
     balance = float(initial_investment)

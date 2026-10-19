@@ -80,6 +80,7 @@ def projection(payload: ProjectionRequest) -> dict:
     print("DEBUG projection stats:", stats.get("expected_return"), stats.get("volatility"), file=sys.stderr)
     return project(
         expected_return=stats["expected_return"],
+        volatility=stats["volatility"],
         years=payload.years,
         initial_investment=payload.initial_investment,
         monthly_contribution=payload.monthly_contribution,
