@@ -60,9 +60,6 @@ export const DEFAULT_ASSETS: Asset[] = MARKET.assets.map((a, i) => ({
   weight: DEFAULT_WEIGHTS[i] ?? 10,
   expectedReturn: a.expectedReturn,
   volatility: a.volatility,
-  expenseRatio: a.expenseRatio ?? 0,
-  yield: a.yield ?? 0,
-  totalAssets: a.totalAssets ?? 0,
 }));
 
 export const DEFAULT_RISK_FREE_RATE = MARKET.riskFreeRate;

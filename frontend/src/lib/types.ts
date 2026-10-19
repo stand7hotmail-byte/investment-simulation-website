@@ -3,9 +3,6 @@ export interface Asset {
   weight: number;
   expectedReturn: number;
   volatility: number;
-  expenseRatio?: number;
-  yield?: number;
-  totalAssets?: number;
   beta?: number;
   maxDrawdown?: number;
   r_1y?: number;
