@@ -19,10 +19,11 @@ class PortfolioRequest(BaseModel):
 
 
 class ProjectionRequest(BaseModel):
+    model_config = {"populate_by_name": True}
     assets: list[Asset] = Field(min_length=1, max_length=30)
     correlations: list[list[float]] | None = None
-    initial_investment: float = Field(default=0, ge=0)
-    monthly_contribution: float = Field(default=0, ge=0)
+    initial_investment: float = Field(default=0, ge=0, alias="initialInvestment")
+    monthly_contribution: float = Field(default=0, ge=0, alias="monthlyContribution")
     years: int = Field(default=20, ge=1, le=80)
 
 

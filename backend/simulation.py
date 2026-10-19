@@ -200,7 +200,6 @@ def monte_carlo(
     terminal = yearly[:, -1]
     invested = initial_investment + monthly_contribution * months
     counts, edges = np.histogram(terminal, bins=50)
-
     return {
         "years": list(range(years + 1)),
         "bands": percentiles,
@@ -221,3 +220,4 @@ def monte_carlo(
             "prob_double": round(float((terminal >= invested * 2).mean()), 4),
         },
     }
+

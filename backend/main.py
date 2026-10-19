@@ -16,10 +16,7 @@ app = FastAPI(title="Portfolio Simulator API", version="1.0.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-    ],
+    allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -35,6 +32,16 @@ def _stats(payload, risk_free_rate: float = 0.0) -> dict:
     stats["_mu"] = [a.expected_return for a in payload.assets]
     return stats
 
+
+@app.get("/api/debug-log")
+def debug_log() -> dict:
+    import os
+    lines = []
+    for p in ['/tmp/api_error.log', '/tmp/api_debug.log']:
+        if os.path.exists(p):
+            with open(p) as f:
+                lines.extend(f.read().splitlines()[-10:])
+    return {"logs": lines[-20:]}
 
 @app.get("/api/health")
 def health() -> dict:
@@ -78,12 +85,14 @@ def projection(payload: ProjectionRequest) -> dict:
     # デバッグ: stats の値を確認
     import sys
     print("DEBUG projection stats:", stats.get("expected_return"), stats.get("volatility"), file=sys.stderr)
+    init_inv = payload.initial_investment
+    mon_con = payload.monthly_contribution
     return project(
         expected_return=stats["expected_return"],
         volatility=stats["volatility"],
         years=payload.years,
-        initial_investment=payload.initial_investment,
-        monthly_contribution=payload.monthly_contribution,
+        initial_investment=init_inv,
+        monthly_contribution=mon_con,
     )
 
 
