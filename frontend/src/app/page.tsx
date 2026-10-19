@@ -340,7 +340,7 @@ export default function Home() {
         <strong>期待リターンとボラティリティの出典（アセット別）</strong>
         <div style={{overflowX:'auto'}}>
         {DEFAULT_ASSETS.map((a, i) => (
-          <div key={a.name} style={{marginBottom:8,borderBottom:'1px solid #fde68a',paddingBottom:4,fontSize:0.78rem}}>
+            <div key={a.name} style={{marginBottom:8,borderBottom:'1px solid #fde68a',paddingBottom:4,fontSize:'0.78rem'}}>
             <strong>{a.name}</strong>
             <div>期待リターン {(a.expectedReturn*100).toFixed(1)}% / ボラティリティ {(a.volatility*100).toFixed(1)}%</div>
             <div style={{color:'#666',fontSize:0.7rem}}>
