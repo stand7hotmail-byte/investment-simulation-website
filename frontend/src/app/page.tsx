@@ -353,7 +353,7 @@ export default function Home() {
                 <td>{a.name}</td>
                 <td>{(a.expectedReturn * 100).toFixed(1)}%</td>
                 <td>{(a.volatility * 100).toFixed(1)}%</td>
-                <td>{MARKET.provenance.assetProvenance[MARKET_TICKER_KEYS[i]] ?? "—"}</td>
+                <td>{(MARKET.provenance.assetProvenance[MARKET_TICKER_KEYS[i]] ?? "—").slice(0, 120)}...</td>
               </tr>
             ))}
           </tbody>
