@@ -338,6 +338,7 @@ export default function Home() {
         <br />
         <br />
         <strong>期待リターンとボラティリティの出典（アセット別）</strong>
+        <div style={{overflowX:'auto'}}>
         <table className="provenance-table">
           <thead>
             <tr>
@@ -358,6 +359,7 @@ export default function Home() {
             ))}
           </tbody>
         </table>
+        </div>
         <br />
         ※期待リターンとσは歴史平均であり、将来の予想値ではありません。
     </div>
