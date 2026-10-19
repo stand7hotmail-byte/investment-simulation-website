@@ -308,6 +308,10 @@ td:first-child input {
   word-break: break-word;
   overflow-wrap: break-word;
 }
+.provenance-table td:last-child {
+  max-width: 320px;
+  font-size: 0.7rem;
+}
 .provenance-table td {
   border: 1px solid #fde68a;
   padding: 4px 6px;
