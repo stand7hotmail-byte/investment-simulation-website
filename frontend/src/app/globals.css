@@ -301,6 +301,7 @@ td:first-child input {
   border-collapse: collapse;
   margin-top: 8px;
   font-size: 0.78rem;
+  table-layout: fixed;
 }
 
 .provenance-table td,
@@ -308,10 +309,14 @@ td:first-child input {
   word-break: break-word;
   overflow-wrap: break-word;
 }
-.provenance-table td:last-child {
-  max-width: 320px;
-  font-size: 0.7rem;
-}
+.provenance-table th:first-child,
+.provenance-table td:first-child { width: 18%; }
+.provenance-table th:nth-child(2),
+.provenance-table td:nth-child(2) { width: 12%; }
+.provenance-table th:nth-child(3),
+.provenance-table td:nth-child(3) { width: 12%; }
+.provenance-table th:nth-child(4),
+.provenance-table td:nth-child(4) { width: 58%; font-size: 0.7rem; word-break: break-word; overflow-wrap: anywhere; }
 .provenance-table td {
   border: 1px solid #fde68a;
   padding: 4px 6px;
