@@ -39,8 +39,7 @@ export default function AssetEditor({ assets, onChange }: Props) {
               <th>重み %</th>
               <th>期待リターン %</th>
               <th>リスク（年率σ）%</th>
-              <th>経費率 %</th>
-              <th>利回り %</th>
+              
               <th style={{ width: 40 }}></th>
             </tr>
           </thead>
