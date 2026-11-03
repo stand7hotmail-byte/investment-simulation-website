@@ -82,9 +82,6 @@ def portfolio(payload: PortfolioRequest) -> dict:
 @app.post("/api/projection")
 def projection(payload: ProjectionRequest) -> dict:
     stats = _stats(payload)
-    # デバッグ: stats の値を確認
-    import sys
-    print("DEBUG projection stats:", stats.get("expected_return"), stats.get("volatility"), file=sys.stderr)
     init_inv = payload.initial_investment
     mon_con = payload.monthly_contribution
     return project(

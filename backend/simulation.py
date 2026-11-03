@@ -41,13 +41,20 @@ def portfolio_stats(assets, correlations=None, risk_free_rate: float = 0.0) -> d
     cov = np.outer(sigma, sigma) * corr
 
     variance = float(w @ cov @ w)
-    volatility = float(np.sqrt(max(variance, 0.0)))
-    expected_return = float(w @ mu)
-    sharpe = (
-        (expected_return - risk_free_rate) / volatility
-        if volatility > 1e-12
-        else None
-    )
+    
+    # 数値的安全性チェック：非常に小さな分散の場合、ボラティリティを0.0に設定
+    if variance <= 1e-20:
+        volatility = 0.0
+        expected_return = float(w @ mu)
+        sharpe = 0.0 if risk_free_rate == expected_return else None
+    else:
+        volatility = float(np.sqrt(variance))
+        expected_return = float(w @ mu)
+        sharpe = (
+            (expected_return - risk_free_rate) / volatility
+            if volatility > 1e-12
+            else None
+        )
 
     weighted_avg_vol = float(w @ sigma)
     if volatility > 1e-12:
