@@ -6,8 +6,10 @@ from pydantic import BaseModel, Field
 class Asset(BaseModel):
     name: str = Field(min_length=1, max_length=40)
     weight: float = Field(ge=0)
-    expected_return: float
+    expected_return: float = Field(alias="expectedReturn")
     volatility: float = Field(ge=0)
+
+    model_config = {"populate_by_name": True}
 
 
 class PortfolioRequest(BaseModel):
@@ -16,6 +18,15 @@ class PortfolioRequest(BaseModel):
     risk_free_rate: float = 0.0
     scatter_points: int = Field(default=150, ge=0, le=2000)
     frontier_points: int = Field(default=30, ge=0, le=200)
+
+
+class StrategyAllocateRequest(BaseModel):
+    strategy_id: str = Field(alias="strategyId")
+    assets: list[Asset] = Field(min_length=1, max_length=30)
+    correlations: list[list[float]] | None = None
+    risk_free_rate: float = Field(default=0.0, alias="riskFreeRate")
+
+    model_config = {"populate_by_name": True}
 
 
 class ProjectionRequest(BaseModel):

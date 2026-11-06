@@ -84,3 +84,12 @@ export interface MonteCarloResponse {
     prob_double: number;
   };
 }
+
+export interface Strategy {
+  id: string;
+  name: string;
+}
+
+export interface StrategyAllocationResponse {
+  weights: number[];
+}

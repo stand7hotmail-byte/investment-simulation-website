@@ -5,11 +5,13 @@ export interface SimSettings {
   monthlyContribution: number;
   years: number;
   simulations: number;
+  strategyId?: string;
 }
 
 interface Props {
   value: SimSettings;
   onChange: (v: SimSettings) => void;
+  strategies?: { id: string; name: string }[];
 }
 
 const num = (v: string, fallback = 0) => {
@@ -17,7 +19,7 @@ const num = (v: string, fallback = 0) => {
   return Number.isFinite(n) ? n : fallback;
 };
 
-export default function SimulationSettings({ value, onChange }: Props) {
+export default function SimulationSettings({ value, onChange, strategies = [] }: Props) {
   const set = <K extends keyof SimSettings>(k: K, v: SimSettings[K]) =>
     onChange({ ...value, [k]: v });
 
@@ -76,6 +78,22 @@ export default function SimulationSettings({ value, onChange }: Props) {
             }
           />
         </label>
+        {strategies.length > 0 && (
+          <label>
+            <span>投資戦略</span>
+            <select
+              value={value.strategyId ?? ""}
+              onChange={(e) => set("strategyId", e.target.value || undefined)}
+            >
+              <option value="">カスタム（手動ウェイト）</option>
+              {strategies.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
       <div className="quick-row">
         <span>積立額クイック:</span>

@@ -6,6 +6,7 @@ import CorrelationMatrix from "@/components/CorrelationMatrix";
 import SimulationSettings, {
   type SimSettings,
 } from "@/components/SimulationSettings";
+import type { Asset } from "@/lib/types";
 import {
   HistogramChart,
   MonteCarloChart,
@@ -15,16 +16,18 @@ import {
 import { api } from "@/lib/api";
 import {
   DEFAULT_ASSETS,
+  DEFAULT_RISK_FREE_RATE,
   MARKET,
   buildPayload,
-  MARKET_TICKER_KEYS,  makeCorrelation,
+  MARKET_TICKER_KEYS,
+  makeCorrelation,
 } from "@/lib/defaults";
 import { formatPercent, formatYen } from "@/lib/format";
 import type {
-  Asset,
   MonteCarloResponse,
   PortfolioResponse,
   ProjectionResponse,
+  Strategy,
 } from "@/lib/types";
 
 const DEFAULT_SETTINGS: SimSettings = {
@@ -40,6 +43,7 @@ export default function Home() {
     makeCorrelation(DEFAULT_ASSETS.length)
   );
   const [settings, setSettings] = useState<SimSettings>(DEFAULT_SETTINGS);
+  const [strategies, setStrategies] = useState<Strategy[]>([]);
 
   const [portfolio, setPortfolio] = useState<PortfolioResponse | null>(null);
   const [projection, setProjection] = useState<ProjectionResponse | null>(null);
@@ -47,6 +51,12 @@ export default function Home() {
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api.getStrategies()
+      .then((res) => setStrategies(res.strategies || []))
+      .catch((err) => console.error("Failed to load strategies", err));
+  }, []);
 
   useEffect(() => {
     setCorrelations((prev) => {
@@ -62,7 +72,28 @@ export default function Home() {
   const run = useCallback(async () => {
     setBusy(true);
     setError(null);
-    const base = { ...buildPayload(assets), correlations };
+    let currentAssets = assets;
+    if (settings.strategyId) {
+      try {
+        const res = await api.allocateStrategy({
+          strategy_id: settings.strategyId,
+          assets: currentAssets.map((a) => ({
+            name: a.name,
+            weight: a.weight,
+            expectedReturn: a.expectedReturn,
+            volatility: a.volatility,
+          })),
+          correlations: correlations || makeCorrelation(assets.length),
+          risk_free_rate: DEFAULT_RISK_FREE_RATE,
+        });
+        if (res.weights && res.weights.length === assets.length) {
+          currentAssets = assets.map((a, i) => ({ ...a, weight: res.weights[i] }));
+        }
+      } catch (e) {
+        console.error("Failed to allocate strategy", e);
+      }
+    }
+    const base = { ...buildPayload(currentAssets), correlations };
     const sim = {
       ...base,
       initialInvestment: settings.initialInvestment,
@@ -80,7 +111,7 @@ export default function Home() {
       // DEBUG override: force non-zero if backend returns 0
       setTimeout(() => {
         if (proj && proj.balance && proj.balance.every((v:number)=>v===0)) {
-          setProjection({ ...proj, balance: proj.balance.map((_,i)=>1000000+i*100000), final_balance: 2000000 } as any);
+          setProjection({ ...proj, balance: proj.balance.map((_: number, i: number)=>1000000+i*100000), final_balance: 2000000 } as any);
         }
       }, 100);
       setMonteCarlo(mc);
@@ -133,7 +164,7 @@ export default function Home() {
         names={names}
         onChange={setCorrelations}
       />
-      <SimulationSettings value={settings} onChange={setSettings} />
+      <SimulationSettings value={settings} onChange={setSettings} strategies={strategies} />
 
       <div className="run-bar">
         <button className="run-btn" onClick={() => void run()} disabled={busy}>

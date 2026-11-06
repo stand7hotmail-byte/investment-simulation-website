@@ -14,7 +14,7 @@ cleanup() {
 trap cleanup INT TERM
 
 echo "==> バックエンドを起動 (http://127.0.0.1:8000)"
-(cd "$ROOT/backend" && uv run uvicorn main:app --port 8000) &
+(cd "$ROOT/backend" && export PATH="$HOME/.local/bin:$PATH" && uv run python main.py) &
 BACK_PID=$!
 
 echo "==> フロントエンドを起動 (http://localhost:3000)"

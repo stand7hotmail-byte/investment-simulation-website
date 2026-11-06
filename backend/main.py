@@ -3,7 +3,14 @@ from __future__ import annotations
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from models import MonteCarloRequest, PortfolioRequest, ProjectionRequest
+from models import (
+    MonteCarloRequest,
+    PortfolioRequest,
+    ProjectionRequest,
+    StrategyAllocateRequest,
+)
+from strategies_py.strategies import RiskParityStrategy, GMVStrategy, MSRStrategy
+import numpy as np
 from simulation import (
     efficient_frontier,
     monte_carlo,
@@ -105,3 +112,39 @@ def monte_carlo_endpoint(payload: MonteCarloRequest) -> dict:
         simulations=payload.simulations,
         seed=payload.seed,
     )
+
+
+STRATEGIES = {
+    "risk_parity": RiskParityStrategy(),
+    "gmv": GMVStrategy(),
+    "msr": MSRStrategy(),
+}
+
+@app.get("/api/strategies")
+def get_strategies() -> dict:
+    return {"strategies": [{"id": k, "name": v.name} for k, v in STRATEGIES.items()]}
+
+@app.post("/api/strategy/allocate")
+def allocate_strategy(payload: StrategyAllocateRequest) -> dict:
+    strategy_id = payload.strategy_id
+    if strategy_id not in STRATEGIES:
+        raise HTTPException(status_code=400, detail="Invalid strategy")
+
+    try:
+        weights = STRATEGIES[strategy_id].allocate(
+            payload.assets,
+            correlations=payload.correlations,
+            risk_free_rate=payload.risk_free_rate,
+        )
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=str(e))
+
+    return {"weights": weights.tolist()}
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=False)
+
