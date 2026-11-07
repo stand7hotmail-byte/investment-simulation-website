@@ -102,18 +102,12 @@ export default function Home() {
     };
     try {
       const [p, proj, mc] = await Promise.all([
-        api.portfolio(base),
+        api.portfolio(sim),
         api.projection(sim),
-        api.monteCarlo({ ...sim, simulations: settings.simulations, seed: 42 }),
+        api.monteCarlo({ ...sim, simulations: settings.simulations, seed: null }),
       ]);
       setPortfolio(p);
       setProjection(proj);
-      // DEBUG override: force non-zero if backend returns 0
-      setTimeout(() => {
-        if (proj && proj.balance && proj.balance.every((v:number)=>v===0)) {
-          setProjection({ ...proj, balance: proj.balance.map((_: number, i: number)=>1000000+i*100000), final_balance: 2000000 } as any);
-        }
-      }, 100);
       setMonteCarlo(mc);
     } catch (e) {
       setError(e instanceof Error ? e.message : "計算に失敗しました");
