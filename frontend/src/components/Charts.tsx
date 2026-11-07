@@ -136,7 +136,7 @@ export function ScatterChart({ data }: { data: PortfolioResponse }) {
           type="number"
           domain={["dataMin", "dataMax"]}
           tickFormatter={(v) => formatPercent(v, 0)}
-          unit="%"
+
           label={{ value: "リスク（年率σ）", position: "insideBottom", offset: -4, fontSize: 12 }}
         />
         <YAxis
@@ -144,7 +144,7 @@ export function ScatterChart({ data }: { data: PortfolioResponse }) {
           type="number"
           domain={["dataMin", "dataMax"]}
           tickFormatter={(v) => formatPercent(v, 0)}
-          unit="%"
+
           label={{ value: "期待リターン", angle: -90, position: "insideLeft", fontSize: 12 }}
           width={64}
         />
@@ -169,10 +169,15 @@ export function ScatterChart({ data }: { data: PortfolioResponse }) {
         />
         <ReferenceLine
           x={data.volatility}
+          stroke="#f59e0b"
+          strokeDasharray="5 4"
+          label={{ value: "現在の構成 (リスク)", fill: "#f59e0b", fontSize: 12, position: "bottom", offset: 10 }}
+        />
+        <ReferenceLine
           y={data.expected_return}
           stroke="#f59e0b"
           strokeDasharray="5 4"
-          label={{ value: "現在の構成", fill: "#f59e0b", fontSize: 12 }}
+          label={{ value: "現在の構成 (リターン)", fill: "#f59e0b", fontSize: 12, position: "left", offset: 10 }}
         />
       </LineChart>
     </ResponsiveContainer>
