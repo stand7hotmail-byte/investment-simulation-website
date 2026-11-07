@@ -1,11 +1,20 @@
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+from typing import Any, Dict, List, Optional
+
 import numpy as np
+from scipy.optimize import minimize
+
+from models import Asset
 
 
-class Strategy:
+class Strategy(ABC):
     name = "Base Strategy"
 
-    def allocate(self, assets, correlations=None, risk_free_rate=0.0, **kwargs):
-        raise NotImplementedError
+    @abstractmethod
+    def allocate(self, assets: List[Asset], correlations=None, risk_free_rate: float = 0.0, **kwargs) -> np.ndarray:
+        pass
 
 
 def _prepare(assets, correlations=None):
@@ -36,7 +45,7 @@ def _prepare(assets, correlations=None):
 class RiskParityStrategy(Strategy):
     name = "Risk Parity"
 
-    def allocate(self, assets, correlations=None, risk_free_rate=0.0, **kwargs):
+    def allocate(self, assets, correlations=None, risk_free_rate: float = 0.0, **kwargs):
         mu, sigma, cov = _prepare(assets, correlations)
         inv_vol = 1.0 / np.maximum(sigma, 1e-10)
         weights = inv_vol / np.sum(inv_vol)
@@ -46,40 +55,39 @@ class RiskParityStrategy(Strategy):
 class GMVStrategy(Strategy):
     name = "Global Minimum Variance"
 
-    def allocate(self, assets, correlations=None, risk_free_rate=0.0, **kwargs):
-        from scipy.optimize import minimize
-
+    def allocate(self, assets, correlations=None, risk_free_rate: float = 0.0, **kwargs):
         mu, sigma, cov = _prepare(assets, correlations)
         n = len(assets)
 
-        def variance(w):
-            return float(w.T @ cov @ w)
+        def portfolio_variance(weights):
+            return weights.T @ cov @ weights
 
-        cons = ({'type': 'eq', 'fun': lambda w: np.sum(w) - 1})
-        bnds = tuple((0, 1) for _ in range(n))
+        constraints = ({'type': 'eq', 'fun': lambda w: np.sum(w) - 1.0})
+        bounds = tuple((0.0, 1.0) for _ in range(n))
+        init_weights = np.ones(n) / n
 
-        res = minimize(variance, np.ones(n) / n, bounds=bnds, constraints=cons)
-        return res.x
+        try:
+            result = minimize(portfolio_variance, init_weights, method='SLSQP', bounds=bounds, constraints=constraints)
+            return result.x if result.success else init_weights
+        except Exception:
+            return init_weights
 
 
 class MSRStrategy(Strategy):
     name = "Maximum Sharpe Ratio"
 
-    def allocate(self, assets, correlations=None, risk_free_rate=0.0, **kwargs):
-        from scipy.optimize import minimize
-
+    def allocate(self, assets, correlations=None, risk_free_rate: float = 0.0, **kwargs):
         mu, sigma, cov = _prepare(assets, correlations)
         n = len(assets)
 
-        def neg_sharpe(w):
-            port_ret = float(w.T @ mu)
-            port_vol = float(np.sqrt(w.T @ cov @ w))
-            if port_vol == 0:
-                return 0.0
-            return -(port_ret - risk_free_rate) / port_vol
-
-        cons = ({'type': 'eq', 'fun': lambda w: np.sum(w) - 1})
-        bnds = tuple((0, 1) for _ in range(n))
-
-        res = minimize(neg_sharpe, np.ones(n) / n, bounds=bnds, constraints=cons)
-        return res.x
+        # シャープ比を最大化するウェイト
+        inv_cov = np.linalg.inv(cov)
+        weights = inv_cov @ mu
+        if weights.sum() == 0:
+            return np.ones(n) / n
+        weights = weights / weights.sum()
+        weights = np.maximum(weights, 0)
+        if weights.sum() == 0:
+            return np.ones(n) / n
+        weights = weights / weights.sum()
+        return weights
