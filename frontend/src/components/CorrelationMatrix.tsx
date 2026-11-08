@@ -40,29 +40,33 @@ export default function CorrelationMatrix({ matrix, names, onChange }: Props) {
             {names.map((_, i) => (
               <tr key={i}>
                 <th>{names[i]}</th>
-                {names.map((__, j) => (
-                  <td key={j}>
-                    {i === j ? (
-                      <span className="corr-fixed">1.00</span>
-                    ) : (
-                      <input
-                        type="number"
-                        value={matrix[i][j]}
-                        min={-1}
-                        max={1}
-                        step={0.05}
-                        onChange={(e) => {
-                          const v = Math.max(
-                            -1,
-                            Math.min(1, Number(e.target.value) || 0)
-                          );
-                          set(i, j, v);
-                        }}
-                        aria-label={`相関係数 ${names[i]} ${names[j]}`}
-                      />
-                    )}
-                  </td>
-                ))}
+                {names.map((__, j) => {
+                  const row = matrix[i] || [];
+                  const val = row[j] ?? (i === j ? 1 : 0);
+                  return (
+                    <td key={j}>
+                      {i === j ? (
+                        <span className="corr-fixed">1.00</span>
+                      ) : (
+                        <input
+                          type="number"
+                          value={val}
+                          min={-1}
+                          max={1}
+                          step={0.05}
+                          onChange={(e) => {
+                            const v = Math.max(
+                              -1,
+                              Math.min(1, Number(e.target.value) || 0)
+                            );
+                            set(i, j, v);
+                          }}
+                          aria-label={`${names[i]} と ${names[j]} の相関`}
+                        />
+                      )}
+                    </td>
+                  );
+                })}
               </tr>
             ))}
           </tbody>
