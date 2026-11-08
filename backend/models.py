@@ -33,6 +33,7 @@ class ProjectionRequest(BaseModel):
     model_config = {"populate_by_name": True}
     assets: list[Asset] = Field(min_length=1, max_length=30)
     correlations: list[list[float]] | None = None
+    risk_free_rate: float = Field(default=0.0, alias="riskFreeRate")
     initial_investment: float = Field(default=0, ge=0, alias="initialInvestment")
     monthly_contribution: float = Field(default=0, ge=0, alias="monthlyContribution")
     years: int = Field(default=20, ge=1, le=80)
@@ -41,3 +42,12 @@ class ProjectionRequest(BaseModel):
 class MonteCarloRequest(ProjectionRequest):
     simulations: int = Field(default=2000, ge=100, le=20000)
     seed: int | None = None
+
+
+class ProjectionResponse(BaseModel):
+    years: list[int]
+    balance: list[float]
+    invested: list[float]
+    gain: list[float]
+    total_invested: float
+    final_balance: float

@@ -8,6 +8,7 @@ from models import (
     MonteCarloRequest,
     PortfolioRequest,
     ProjectionRequest,
+    ProjectionResponse,
     StrategyAllocateRequest,
 )
 from strategies_py.strategies import RiskParityStrategy, GMVStrategy, MSRStrategy
@@ -77,4 +78,76 @@ def portfolio(payload: PortfolioRequest) -> dict:
         "frontier": stats.get("frontier"),
     }
 
-# Additional endpoints would follow...
+
+@app.post("/api/projection")
+def projection(payload: ProjectionRequest) -> ProjectionResponse:
+    try:
+        stats = portfolio_stats(payload.assets, payload.correlations, payload.risk_free_rate)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    expected_return = stats["expected_return"]
+    try:
+        result = project(
+            expected_return=expected_return,
+            years=payload.years,
+            initial_investment=payload.initial_investment,
+            monthly_contribution=payload.monthly_contribution,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return ProjectionResponse(**result)
+
+
+@app.post("/api/monte-carlo")
+def monte_carlo_endpoint(payload: MonteCarloRequest) -> dict:
+    try:
+        stats = portfolio_stats(payload.assets, payload.correlations, payload.risk_free_rate)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    expected_return = stats["expected_return"]
+    volatility = stats["volatility"]
+    try:
+        result = monte_carlo(
+            expected_return=expected_return,
+            volatility=volatility,
+            years=payload.years,
+            initial_investment=payload.initial_investment,
+            monthly_contribution=payload.monthly_contribution,
+            simulations=payload.simulations,
+            seed=payload.seed,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return result
+
+
+@app.get("/api/strategies")
+def get_strategies() -> dict:
+    return {
+        "strategies": [
+            {"id": "risk_parity", "name": "リスクパリティ (Risk Parity)", "description": "各資産のリスク寄与度を均等にするアプローチ。"},
+            {"id": "gmv", "name": "最小分散ポートフォリオ (GMV)", "description": "ポートフォリオ全体の価格変動（リスク）を最小化する。"},
+            {"id": "msr", "name": "最大シャープレシオ (MSR)", "description": "リスク単位あたりのリターン（効率性）を最大化する。"},
+        ]
+    }
+
+
+@app.post("/api/strategy/allocate")
+def strategy_allocate(payload: StrategyAllocateRequest) -> dict:
+    strategy_map = {
+        "risk_parity": RiskParityStrategy(),
+        "gmv": GMVStrategy(),
+        "msr": MSRStrategy(),
+    }
+    strategy = strategy_map.get(payload.strategy_id)
+    if not strategy:
+        raise HTTPException(status_code=400, detail=f"Unknown strategy: {payload.strategy_id}")
+    try:
+        weights = strategy.allocate(
+            assets=payload.assets,
+            correlations=payload.correlations,
+            risk_free_rate=payload.risk_free_rate,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"weights": [float(w) for w in weights]}
