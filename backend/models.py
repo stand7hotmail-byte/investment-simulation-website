@@ -15,9 +15,11 @@ class Asset(BaseModel):
 class PortfolioRequest(BaseModel):
     assets: list[Asset] = Field(min_length=1, max_length=30)
     correlations: list[list[float]] | None = None
-    risk_free_rate: float = 0.0
-    scatter_points: int = Field(default=150, ge=0, le=2000)
-    frontier_points: int = Field(default=30, ge=0, le=200)
+    risk_free_rate: float = Field(default=0.0, alias="riskFreeRate")
+    scatter_points: int = Field(default=150, ge=0, le=2000, alias="scatterPoints")
+    frontier_points: int = Field(default=30, ge=0, le=200, alias="frontierPoints")
+
+    model_config = {"populate_by_name": True}
 
 
 class StrategyAllocateRequest(BaseModel):
