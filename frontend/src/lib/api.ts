@@ -1,6 +1,6 @@
 import { Asset, PortfolioRequest, ProjectionRequest, MonteCarloRequest, Strategy, StrategyAllocationResponse } from "./types";
 
-const BASE = process.env.NEXT_PUBLIC_API_URL || "";
+const BASE = process.env.NEXT_PUBLIC_API_URL || "https://investment-simulation-website.onrender.com";
 
 async function post<T>(path: string, body: unknown): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
