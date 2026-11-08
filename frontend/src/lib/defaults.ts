@@ -72,6 +72,40 @@ export function makeCorrelation(n: number): number[][] {
   );
 }
 
+/**
+ * アセット数の変更に応じて相関行列をリサイズする。
+ * 古い行列から一致する要素をコピーし、不足分は対角1・他0で埋める。
+ */
+export function resizeCorrelation(
+  assets: Asset[],
+  oldCorrelations: number[][]
+): number[][] {
+  const n = assets.length;
+  const matrix: number[][] = [];
+  for (let i = 0; i < n; i++) {
+    matrix[i] = [];
+    for (let j = 0; j < n; j++) {
+      matrix[i][j] = i === j ? 1 : 0;
+    }
+  }
+
+  // 古い行列からコピー可能な要素のみをコピー（切り捨て）
+  const oldN = oldCorrelations?.length ?? 0;
+  for (let i = 0; i < n && i < oldN; i++) {
+    const row = oldCorrelations[i];
+    if (!row) continue;
+    const oldM = row.length;
+    for (let j = 0; j < n && j < oldM; j++) {
+      const v = row[j];
+      if (typeof v === "number" && Number.isFinite(v)) {
+        matrix[i][j] = v;
+      }
+    }
+  }
+
+  return matrix;
+}
+
 export function buildPayload(
   assets: Asset[],
   riskFreeRate = DEFAULT_RISK_FREE_RATE

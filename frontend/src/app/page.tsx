@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AssetEditor from "@/components/AssetEditor";
 import CorrelationMatrix from "@/components/CorrelationMatrix";
 import SimulationSettings, {
@@ -21,6 +21,7 @@ import {
   buildPayload,
   MARKET_TICKER_KEYS,
   makeCorrelation,
+  resizeCorrelation,
 } from "@/lib/defaults";
 import { formatPercent, formatYen } from "@/lib/format";
 import type {
@@ -44,6 +45,11 @@ export default function Home() {
   );
   const [settings, setSettings] = useState<SimSettings>(DEFAULT_SETTINGS);
   const [strategies, setStrategies] = useState<Strategy[]>([]);
+  const correlationsRef = useRef(correlations);
+
+  useEffect(() => {
+    correlationsRef.current = correlations;
+  }, [correlations]);
 
   const [portfolio, setPortfolio] = useState<PortfolioResponse | null>(null);
   const [projection, setProjection] = useState<ProjectionResponse | null>(null);
@@ -52,22 +58,21 @@ export default function Home() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // アセット数の変更に合わせて相関行列をリサイズ
+  useEffect(() => {
+    setCorrelations((prev) => {
+      if (prev.length !== assets.length) {
+        return resizeCorrelation(assets, prev);
+      }
+      return prev;
+    });
+  }, [assets]);
+
   useEffect(() => {
     api.getStrategies()
       .then((res) => setStrategies(res.strategies || []))
       .catch((err) => console.error("Failed to load strategies", err));
   }, []);
-
-  useEffect(() => {
-    setCorrelations((prev) => {
-      const n = assets.length;
-      if (prev.length === n) return prev;
-      const fallback = makeCorrelation(n);
-      return Array.from({ length: n }, (_, i) =>
-        Array.from({ length: n }, (_, j) => prev[i]?.[j] ?? fallback[i][j])
-      );
-    });
-  }, [assets.length]);
 
   const run = useCallback(async () => {
     setBusy(true);
@@ -75,17 +80,17 @@ export default function Home() {
     let currentAssets = assets;
     if (settings.strategyId) {
       try {
-        const res = await api.allocateStrategy({
-          strategy_id: settings.strategyId,
-          assets: currentAssets.map((a) => ({
-            name: a.name,
-            weight: a.weight,
-            expectedReturn: a.expectedReturn,
-            volatility: a.volatility,
-          })),
-          correlations: correlations || makeCorrelation(assets.length),
-          risk_free_rate: DEFAULT_RISK_FREE_RATE,
-        });
+         const res = await api.allocateStrategy({
+           strategy_id: settings.strategyId,
+           assets: currentAssets.map((a) => ({
+             name: a.name,
+             weight: a.weight,
+             expectedReturn: a.expectedReturn,
+             volatility: a.volatility,
+           })),
+           correlations: resizeCorrelation(currentAssets, correlationsRef.current),
+           risk_free_rate: DEFAULT_RISK_FREE_RATE,
+         });
         if (res.weights && res.weights.length === assets.length) {
           currentAssets = assets.map((a, i) => ({ ...a, weight: res.weights[i] }));
         }
@@ -93,7 +98,11 @@ export default function Home() {
         console.error("Failed to allocate strategy", e);
       }
     }
-    const base = { ...buildPayload(currentAssets), correlations };
+    const basePayload = buildPayload(currentAssets);
+    const base = {
+      ...basePayload,
+      correlations: resizeCorrelation(currentAssets, correlationsRef.current),
+    };
     const sim = {
       ...base,
       initialInvestment: settings.initialInvestment,
