@@ -1,6 +1,6 @@
-import { Asset, Strategy, StrategyAllocationResponse } from "./types";
+import { Asset, PortfolioRequest, ProjectionRequest, MonteCarloRequest, Strategy, StrategyAllocationResponse } from "./types";
 
-const BASE = "";
+const BASE = process.env.NEXT_PUBLIC_API_URL || "";
 
 async function post<T>(path: string, body: unknown): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
@@ -30,5 +30,5 @@ export const api = {
   monteCarlo: (body: unknown) => post<import("./types").MonteCarloResponse>("/api/monte-carlo", body),
   getStrategies: () => get<{ strategies: Strategy[] }>("/api/strategies"),
   allocateStrategy: (body: { strategy_id: string; assets: Asset[]; correlations?: number[][]; risk_free_rate?: number }) =>
-    post<StrategyAllocationResponse>("/api/strategy/allocate", body),
+    post<import("./types").StrategyAllocationResponse>("/api/strategy/allocate", body),
 };
