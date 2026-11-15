@@ -37,7 +37,7 @@ export function PortfolioSummary({ data }: { data: PortfolioResponse }) {
             {data.assets.map((a, i) => (
               <tr key={i}>
                 <td>{a.name}</td>
-                <td>{formatPercent(a.weight, 1)}</td>
+                <td>{formatPercent(a.weight / 100, 1)}</td>
                 <td>{formatPercent(data.risk_contributions[i], 1)}</td>
               </tr>
             ))}

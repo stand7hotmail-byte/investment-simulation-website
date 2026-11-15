@@ -57,7 +57,11 @@ def health() -> dict:
 @app.post("/api/portfolio")
 def portfolio(payload: PortfolioRequest) -> dict:
     stats = _stats(payload, payload.risk_free_rate)
-    n = len(payload.assets)
+    
+    # 計算に必要なデータを追加
+    stats["scatter"] = random_portfolios(stats, 300)
+    stats["frontier"] = efficient_frontier(stats, 25)
+
     return {
         "assets": [
             {
@@ -73,7 +77,7 @@ def portfolio(payload: PortfolioRequest) -> dict:
         "sharpe": stats.get("sharpe"),
         "diversification_ratio": stats.get("diversification_ratio"),
         "risk_contributions": stats.get("risk_contributions"),
-        "correlation_matrix": stats.get("correlation_matrix"),
+        "correlation_matrix": stats.get("correlation").tolist() if stats.get("correlation") is not None else None,
         "scatter": stats.get("scatter"),
         "frontier": stats.get("frontier"),
     }

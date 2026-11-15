@@ -9,6 +9,8 @@ import {
   LineChart,
   ReferenceLine,
   ResponsiveContainer,
+  Scatter,
+  ScatterChart as RechartsScatterChart,
   Tooltip,
   XAxis,
   YAxis,
@@ -123,63 +125,53 @@ export function HistogramChart({ data }: { data: MonteCarloResponse }) {
 }
 
 export function ScatterChart({ data }: { data: PortfolioResponse }) {
-  const rows = [
-    ...data.frontier.map((p) => ({ vol: p.volatility, ret: p.expected_return })),
-    ...data.scatter.map((p) => ({ vol: p.volatility, ret: p.expected_return })),
-  ];
+  const frontierData = (data.frontier || []).map((p) => ({ vol: p.volatility, ret: p.expected_return }));
+  const scatterData = (data.scatter || []).map((p) => ({ vol: p.volatility, ret: p.expected_return }));
+
   return (
     <ResponsiveContainer width="100%" height={360}>
-      <LineChart data={rows} margin={{ top: 8, right: 16, bottom: 12, left: 0 }}>
+      <RechartsScatterChart margin={{ top: 8, right: 16, bottom: 24, left: 0 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
         <XAxis
-          dataKey="vol"
           type="number"
+          dataKey="vol"
+          name="リスク"
           domain={["dataMin", "dataMax"]}
-          tickFormatter={(v) => formatPercent(v, 0)}
-
-          label={{ value: "リスク（年率σ）", position: "insideBottom", offset: -4, fontSize: 12 }}
+          tickFormatter={(v: number) => formatPercent(v, 0)}
+          label={{ value: "リスク（年率σ）", position: "insideBottom", offset: -12, fontSize: 12 }}
         />
         <YAxis
-          dataKey="ret"
           type="number"
+          dataKey="ret"
+          name="リターン"
           domain={["dataMin", "dataMax"]}
-          tickFormatter={(v) => formatPercent(v, 0)}
-
+          tickFormatter={(v: number) => formatPercent(v, 0)}
           label={{ value: "期待リターン", angle: -90, position: "insideLeft", fontSize: 12 }}
           width={64}
         />
         <Tooltip
-          formatter={(v) => formatPercent(Number(v), 2)}
-          labelFormatter={() => ""}
+          formatter={(v: number) => formatPercent(v, 2)}
+          cursor={{ strokeDasharray: '3 3' }}
         />
         <Legend />
-        <Line
-          dataKey="ret"
+        <Scatter
           name="効率的フロンティア"
-          stroke="#16a34a"
-          strokeWidth={2.5}
-          dot={{ r: 3, fill: "#16a34a" }}
+          data={frontierData}
+          fill="#16a34a"
+          line={{ stroke: "#16a34a", strokeWidth: 2 }}
         />
-        <Line
-          dataKey="ret"
+        <Scatter
           name="ランダム構成"
-          stroke="none"
-          dot={{ r: 3, fill: "#93c5fd" }}
-          activeDot={false}
+          data={scatterData}
+          fill="#93c5fd"
         />
         <ReferenceLine
           x={data.volatility}
           stroke="#f59e0b"
           strokeDasharray="5 4"
-          label={{ value: "現在の構成 (リスク)", fill: "#f59e0b", fontSize: 12, position: "bottom", offset: 10 }}
+          label={{ value: "現在", fill: "#f59e0b", fontSize: 12, position: "top" }}
         />
-        <ReferenceLine
-          y={data.expected_return}
-          stroke="#f59e0b"
-          strokeDasharray="5 4"
-          label={{ value: "現在の構成 (リターン)", fill: "#f59e0b", fontSize: 12, position: "left", offset: 10 }}
-        />
-      </LineChart>
+      </RechartsScatterChart>
     </ResponsiveContainer>
   );
 }
