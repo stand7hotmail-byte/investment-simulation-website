@@ -130,7 +130,7 @@ export function ScatterChart({ data }: { data: PortfolioResponse }) {
 
   return (
     <ResponsiveContainer width="100%" height={360}>
-      <RechartsScatterChart margin={{ top: 8, right: 16, bottom: 24, left: 0 }}>
+      <RechartsScatterChart margin={{ top: 8, right: 16, bottom: 40, left: 0 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
         <XAxis
           type="number"
@@ -138,7 +138,7 @@ export function ScatterChart({ data }: { data: PortfolioResponse }) {
           name="リスク"
           domain={["dataMin", "dataMax"]}
           tickFormatter={(v: number) => formatPercent(v, 0)}
-          label={{ value: "リスク（年率σ）", position: "insideBottom", offset: -12, fontSize: 12 }}
+          label={{ value: "リスク（年率σ）", position: "bottom", offset: 10, fontSize: 12 }}
         />
         <YAxis
           type="number"
