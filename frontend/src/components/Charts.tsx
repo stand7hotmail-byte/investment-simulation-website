@@ -130,7 +130,7 @@ export function ScatterChart({ data }: { data: PortfolioResponse }) {
 
   return (
     <ResponsiveContainer width="100%" height={360}>
-      <RechartsScatterChart margin={{ top: 8, right: 16, bottom: 40, left: 0 }}>
+      <RechartsScatterChart margin={{ top: 8, right: 16, bottom: 60, left: 0 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
         <XAxis
           type="number"
@@ -153,7 +153,7 @@ export function ScatterChart({ data }: { data: PortfolioResponse }) {
           formatter={(v: number) => formatPercent(v, 2)}
           cursor={{ strokeDasharray: '3 3' }}
         />
-        <Legend />
+        <Legend verticalAlign="top" height={36}/>
         <Scatter
           name="効率的フロンティア"
           data={frontierData}
@@ -165,11 +165,21 @@ export function ScatterChart({ data }: { data: PortfolioResponse }) {
           data={scatterData}
           fill="#93c5fd"
         />
+        <Scatter
+          name="現在の構成"
+          data={[{ vol: data.volatility, ret: data.expected_return }]}
+          fill="#f59e0b"
+        />
         <ReferenceLine
           x={data.volatility}
           stroke="#f59e0b"
           strokeDasharray="5 4"
-          label={{ value: "現在", fill: "#f59e0b", fontSize: 12, position: "top" }}
+        />
+        <ReferenceLine
+          y={data.expected_return}
+          stroke="#f59e0b"
+          strokeDasharray="5 4"
+          label={{ value: "現在の構成", fill: "#f59e0b", fontSize: 12, position: "top" }}
         />
       </RechartsScatterChart>
     </ResponsiveContainer>
