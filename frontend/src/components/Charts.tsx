@@ -150,7 +150,7 @@ export function ScatterChart({ data }: { data: PortfolioResponse }) {
           width={64}
         />
         <Tooltip
-          formatter={(v: number) => formatPercent(v, 2)}
+          formatter={(v) => formatPercent(Number(v), 2)}
           cursor={{ strokeDasharray: '3 3' }}
         />
         <Legend verticalAlign="top" height={36}/>
