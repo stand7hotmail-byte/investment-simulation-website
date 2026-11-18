@@ -43,5 +43,6 @@ describe("Market Data & Defaults Integrity", () => {
 
   test("PALETTE has at least 14 distinct colors", () => {
     expect(PALETTE.length).toBeGreaterThanOrEqual(14);
+    expect(new Set(PALETTE).size).toBeGreaterThanOrEqual(14);
   });
 });
