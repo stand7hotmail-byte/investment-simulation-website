@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { api } from "@/lib/api";
-import { DEFAULT_ASSETS, DEFAULT_RISK_FREE_RATE, buildPayload, makeCorrelation, resizeCorrelation } from "@/lib/defaults";
+import { DEFAULT_ASSETS, DEFAULT_RISK_FREE_RATE, buildPayload, makeCorrelation, resizeCorrelation, normalizeStrategyWeights } from "@/lib/defaults";
 import type { Asset } from "@/lib/types";
 import type { SimSettings } from "@/components/SimulationSettings";
 import type { PortfolioResponse, ProjectionResponse, MonteCarloResponse, Strategy } from "@/lib/types";
@@ -61,7 +61,8 @@ export function useSimulation() {
           risk_free_rate: DEFAULT_RISK_FREE_RATE,
         });
         if (res.weights && res.weights.length === assets.length) {
-          currentAssets = assets.map((a, i) => ({ ...a, weight: res.weights[i] }));
+          const normalized = normalizeStrategyWeights(res.weights);
+          currentAssets = assets.map((a, i) => ({ ...a, weight: normalized[i] }));
         }
       } catch (e) {
         console.error("Failed to allocate strategy", e);

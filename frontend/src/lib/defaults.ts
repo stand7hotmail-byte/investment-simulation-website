@@ -127,3 +127,9 @@ export function buildPayload(
     frontierPoints: 25,
   };
 }
+
+export function normalizeStrategyWeights(weights: number[]): number[] {
+  const sum = weights.reduce((acc, w) => acc + w, 0);
+  const factor = sum <= 1.05 ? 100 : 1;
+  return weights.map((w) => w * factor);
+}
