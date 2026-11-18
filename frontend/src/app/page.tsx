@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
+import Link from "next/link";
 import AssetEditor from "@/components/AssetEditor";
 import CorrelationMatrix from "@/components/CorrelationMatrix";
 import SimulationSettings from "@/components/SimulationSettings";
@@ -43,7 +44,25 @@ export default function Home() {
   return (
     <main className="page">
       <header className="hero">
-        <h1>投資ポートフォリオ シミュレーション</h1>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "12px", marginBottom: "8px" }}>
+          <h1 style={{ margin: 0 }}>投資ポートフォリオ シミュレーション</h1>
+          <Link
+            href="/columns"
+            style={{
+              padding: "6px 14px",
+              background: "#eff6ff",
+              color: "var(--accent)",
+              border: "1px solid #bfdbfe",
+              borderRadius: "6px",
+              textDecoration: "none",
+              fontSize: "0.85rem",
+              fontWeight: 600,
+              whiteSpace: "nowrap",
+            }}
+          >
+            投資コラム →
+          </Link>
+        </div>
         <p>
           株式・不動産・金・債券などのアセットを自由に組み合わせ、積立資産の推移と
           リスク・リターンの関係をモンテカルロ法で確認できます。
@@ -120,6 +139,12 @@ export default function Home() {
         <br />
         ※期待リターンとσは歴史平均であり、将来の予想値ではありません。
       </div>
+
+      <footer style={{ marginTop: "32px", textAlign: "center", fontSize: "0.85rem", color: "var(--muted)" }}>
+        <Link href="/columns" style={{ color: "var(--accent)", textDecoration: "none" }}>
+          投資コラム一覧を見る
+        </Link>
+      </footer>
     </main>
   );
 }

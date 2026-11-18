@@ -364,3 +364,44 @@ td:first-child input {
     padding: 14px;
   }
 }
+
+.prose {
+  color: var(--text);
+  line-height: 1.8;
+  font-size: 1rem;
+}
+.prose h2 {
+  font-size: 1.35rem;
+  margin: 32px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.prose h3 {
+  font-size: 1.15rem;
+  margin: 24px 0 8px;
+}
+.prose p {
+  margin: 0 0 16px;
+}
+.prose ul, .prose ol {
+  margin: 0 0 16px;
+  padding-left: 24px;
+}
+.prose li {
+  margin-bottom: 6px;
+}
+.prose hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 32px 0;
+}
+.prose strong {
+  font-weight: 700;
+}
+.prose blockquote {
+  border-left: 3px solid var(--accent);
+  margin: 0 0 16px;
+  padding-left: 12px;
+  color: var(--muted);
+}
+
