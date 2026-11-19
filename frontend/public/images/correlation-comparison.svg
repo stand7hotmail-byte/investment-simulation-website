@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" style="max-width: 100%; height: auto;">
+  <defs>
+    <style>
+      .chart-title { font: bold 18px sans-serif; fill: #0f172a; }
+      .chart-label { font: 14px sans-serif; fill: #64748b; }
+      .chart-value { font: 12px sans-serif; fill: #475569; }
+      .line-high { stroke: #dc2626; stroke-width: 2.5; fill: none; }
+      .line-low { stroke: #16a34a; stroke-width: 2.5; fill: none; }
+      .line-negative { stroke: #2563eb; stroke-width: 2.5; fill: none; }
+      .axis { stroke: #cbd5e1; stroke-width: 1; }
+      .grid { stroke: #e2e8f0; stroke-width: 0.5; }
+    </style>
+  </defs>
+
+  <!-- Title -->
+  <text x="400" y="30" text-anchor="middle" class="chart-title">相関係数による値動きの違い</text>
+  
+  <!-- Grid -->
+  <line x1="80" y1="80" x2="80" y2="380" class="axis"/>
+  <line x1="80" y1="380" x2="720" y2="380" class="axis"/>
+  <line x1="80" y1="230" x2="720" y2="230" class="grid"/>
+  
+  <!-- Y-axis labels -->
+  <text x="70" y="85" text-anchor="end" class="chart-value">+30%</text>
+  <text x="70" y="235" text-anchor="end" class="chart-value">0%</text>
+  <text x="70" y="385" text-anchor="end" class="chart-value">-30%</text>
+  
+  <!-- X-axis labels -->
+  <text x="80" y="405" text-anchor="start" class="chart-value">年初</text>
+  <text x="720" y="405" text-anchor="end" class="chart-value">年末</text>
+  
+  <!-- High correlation (positive) - both move together -->
+  <path d="M 80 230 L 150 200 L 220 180 L 290 210 L 360 190 L 430 160 L 500 140 L 570 170 L 640 150 L 720 120" class="line-high"/>
+  <path d="M 80 230 L 150 205 L 220 185 L 290 215 L 360 195 L 430 165 L 500 145 L 570 175 L 640 155 L 720 125" class="line-high" stroke-dasharray="5,5" opacity="0.7"/>
+  
+  <!-- Low/zero correlation - independent movements -->
+  <path d="M 80 230 L 150 250 L 220 240 L 290 270 L 360 260 L 430 280 L 500 265 L 570 290 L 640 275 L 720 300" class="line-low"/>
+  <path d="M 80 230 L 150 210 L 220 190 L 290 200 L 360 180 L 430 175 L 500 160 L 570 170 L 640 155 L 720 140" class="line-low" stroke-dasharray="5,5" opacity="0.7"/>
+  
+  <!-- Negative correlation - opposite movements -->
+  <path d="M 80 230 L 150 200 L 220 180 L 290 210 L 360 190 L 430 160 L 500 140 L 570 170 L 640 150 L 720 120" class="line-negative"/>
+  <path d="M 80 230 L 150 260 L 220 280 L 290 250 L 360 270 L 430 300 L 500 320 L 570 290 L 640 310 L 720 340" class="line-negative" stroke-dasharray="5,5" opacity="0.7"/>
+  
+  <!-- Legend -->
+  <g transform="translate(80, 430)">
+    <line x1="0" y1="0" x2="30" y2="0" class="line-high"/>
+    <text x="40" y="5" class="chart-label">高い正の相関（+0.8）: 同じ方向に動く</text>
+  </g>
+  
+  <g transform="translate(80, 455)">
+    <line x1="0" y1="0" x2="30" y2="0" class="line-low"/>
+    <text x="40" y="5" class="chart-label">相関なし（0.0）: 独立した動き</text>
+  </g>
+  
+  <g transform="translate(80, 480)">
+    <line x1="0" y1="0" x2="30" y2="0" class="line-negative"/>
+    <text x="40" y="5" class="chart-label">負の相関（-0.8）: 反対方向に動く</text>
+  </g>
+  
+  <!-- Annotations -->
+  <text x="400" y="470" text-anchor="middle" class="chart-value" fill="#64748b">※実線と点線は同じポートフォリオ内の2つの資産を表現</text>
+</svg>

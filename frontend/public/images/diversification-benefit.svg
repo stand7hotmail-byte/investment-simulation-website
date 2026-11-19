@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" style="max-width: 100%; height: auto;">
+  <defs>
+    <style>
+      .chart-title { font: bold 18px sans-serif; fill: #0f172a; }
+      .chart-label { font: 14px sans-serif; fill: #64748b; }
+      .chart-value { font: 12px sans-serif; fill: #475569; }
+      .line-diversified { stroke: #16a34a; stroke-width: 3; fill: none; }
+      .line-single { stroke: #dc2626; stroke-width: 3; fill: none; }
+      .area-diversified { fill: #16a34a; opacity: 0.15; }
+      .area-single { fill: #dc2626; opacity: 0.15; }
+      .axis { stroke: #cbd5e1; stroke-width: 1.5; }
+      .grid { stroke: #e2e8f0; stroke-width: 0.5; }
+    </style>
+  </defs>
+
+  <!-- Title -->
+  <text x="400" y="30" text-anchor="middle" class="chart-title">分散投資がリスクを抑える仕組み</text>
+  
+  <!-- Grid and axes -->
+  <line x1="80" y1="80" x2="80" y2="360" class="axis"/>
+  <line x1="80" y1="360" x2="720" y2="360" class="axis"/>
+  <line x1="80" y1="220" x2="720" y2="220" class="grid"/>
+  <line x1="80" y1="150" x2="720" y2="150" class="grid"/>
+  <line x1="80" y1="290" x2="720" y2="290" class="grid"/>
+  
+  <!-- Y-axis labels -->
+  <text x="70" y="85" text-anchor="end" class="chart-value">+50%</text>
+  <text x="70" y="155" text-anchor="end" class="chart-value">+25%</text>
+  <text x="70" y="225" text-anchor="end" class="chart-value">0%</text>
+  <text x="70" y="295" text-anchor="end" class="chart-value">-25%</text>
+  <text x="70" y="365" text-anchor="end" class="chart-value">-50%</text>
+  
+  <!-- X-axis labels -->
+  <text x="120" y="380" text-anchor="middle" class="chart-value">1年</text>
+  <text x="280" y="380" text-anchor="middle" class="chart-value">5年</text>
+  <text x="440" y="380" text-anchor="middle" class="chart-value">10年</text>
+  <text x="600" y="380" text-anchor="middle" class="chart-value">15年</text>
+  <text x="720" y="380" text-anchor="middle" class="chart-value">20年</text>
+  
+  <!-- Single asset (high volatility) with band -->
+  <path d="M 80 220 Q 200 120 280 180 T 440 160 T 600 140 T 720 100" class="area-single" d="M 80 220 Q 200 80 280 140 T 440 100 T 600 80 T 720 60 L 720 140 Q 600 200 440 220 T 280 220 T 80 220 Z"/>
+  <path d="M 80 220 Q 200 120 280 180 T 440 160 T 600 140 T 720 100" class="line-single"/>
+  
+  <!-- Diversified portfolio (lower volatility) with band -->
+  <path d="M 80 220 Q 200 190 280 200 T 440 185 T 600 175 T 720 160" class="area-diversified" d="M 80 220 Q 200 180 280 190 T 440 175 T 600 165 T 720 150 L 720 170 Q 600 185 440 195 T 280 210 T 80 220 Z"/>
+  <path d="M 80 220 Q 200 190 280 200 T 440 185 T 600 175 T 720 160" class="line-diversified"/>
+  
+  <!-- Annotations -->
+  <g transform="translate(440, 110)">
+    <circle cx="0" cy="0" r="4" fill="#dc2626"/>
+    <text x="10" y="5" class="chart-label" fill="#dc2626">単一資産（株式100%）</text>
+    <text x="10" y="22" class="chart-value" fill="#dc2626">大きな変動・急落リスク</text>
+  </g>
+  
+  <g transform="translate(440, 230)">
+    <circle cx="0" cy="0" r="4" fill="#16a34a"/>
+    <text x="10" y="5" class="chart-label" fill="#16a34a">分散投資（株・債券・金）</text>
+    <text x="10" y="22" class="chart-value" fill="#16a34a">変動を抑えて安定成長</text>
+  </g>
+  
+  <!-- Legend -->
+  <g transform="translate(80, 410)">
+    <text x="0" y="0" class="chart-value" fill="#64748b">※ 薄い色の帯は価格変動の範囲（標準偏差の幅）を表す</text>
+  </g>
+  
+  <g transform="translate(80, 430)">
+    <text x="0" y="0" class="chart-value" fill="#64748b">同じリターンでも、分散投資は「途中の急落」を抑えられる = 長期継続しやすい</text>
+  </g>
+</svg>
