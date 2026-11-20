@@ -25,6 +25,8 @@ description: "同じリスクなら最大リターン、同じリターンなら
 
 ![効率的フロンティアのイメージ](/images/efficient-frontier-concept.svg)
 
+![効率的フロンティアのイメージ](/images/efficient-frontier-concept.svg)
+
 ---
 
 ## 2. なぜ「効率的」なのか？

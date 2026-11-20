@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" style="max-width: 100%; height: auto;">
+  <defs>
+    <style>
+      .chart-title { font: bold 18px sans-serif; fill: #0f172a; }
+      .chart-label { font: 14px sans-serif; fill: #64748b; }
+      .chart-value { font: 12px sans-serif; fill: #475569; }
+      .axis { stroke: #cbd5e1; stroke-width: 1.5; }
+      .grid { stroke: #e2e8f0; stroke-width: 0.5; }
+      .path-sample { stroke: #94a3b8; stroke-width: 1; fill: none; opacity: 0.3; }
+      .path-highlight { stroke: #dc2626; stroke-width: 2.5; fill: none; }
+      .path-median { stroke: #2563eb; stroke-width: 2.5; fill: none; }
+      .area-band { fill: #3b82f6; opacity: 0.1; }
+    </style>
+  </defs>
+
+  <!-- Title -->
+  <text x="400" y="30" text-anchor="middle" class="chart-title">モンテカルロ法：1,000通りの未来をシミュレーション</text>
+  
+  <!-- Grid -->
+  <line x1="80" y1="80" x2="80" y2="420" class="axis"/>
+  <line x1="80" y1="420" x2="720" y2="420" class="axis"/>
+  <line x1="80" y1="140" x2="720" y2="140" class="grid"/>
+  <line x1="80" y1="210" x2="720" y2="210" class="grid"/>
+  <line x1="80" y1="280" x2="720" y2="280" class="grid"/>
+  <line x1="80" y1="350" x2="720" y2="350" class="grid"/>
+  
+  <!-- Y-axis labels -->
+  <text x="70" y="85" text-anchor="end" class="chart-value">3000万</text>
+  <text x="70" y="145" text-anchor="end" class="chart-value">2500万</text>
+  <text x="70" y="215" text-anchor="end" class="chart-value">2000万</text>
+  <text x="70" y="285" text-anchor="end" class="chart-value">1500万</text>
+  <text x="70" y="355" text-anchor="end" class="chart-value">1000万</text>
+  <text x="70" y="425" text-anchor="end" class="chart-value">500万</text>
+  
+  <!-- X-axis labels -->
+  <text x="80" y="445" text-anchor="start" class="chart-value">0年</text>
+  <text x="240" y="445" text-anchor="middle" class="chart-value">5年</text>
+  <text x="400" y="445" text-anchor="middle" class="chart-value">10年</text>
+  <text x="560" y="445" text-anchor="middle" class="chart-value">15年</text>
+  <text x="720" y="445" text-anchor="end" class="chart-value">20年</text>
+  
+  <!-- Sample paths (multiple simulation runs) -->
+  <path d="M 80 420 Q 150 380 240 340 T 400 280 T 560 220 T 720 160" class="path-sample"/>
+  <path d="M 80 420 Q 150 390 240 370 T 400 340 T 560 300 T 720 260" class="path-sample"/>
+  <path d="M 80 420 Q 150 395 240 380 T 400 360 T 560 340 T 720 310" class="path-sample"/>
+  <path d="M 80 420 Q 150 385 240 360 T 400 320 T 560 280 T 720 230" class="path-sample"/>
+  <path d="M 80 420 Q 150 400 240 390 T 400 380 T 560 370 T 720 350" class="path-sample"/>
+  <path d="M 80 420 Q 150 375 240 330 T 400 270 T 560 210 T 720 140" class="path-sample"/>
+  <path d="M 80 420 Q 150 405 240 400 T 400 395 T 560 390 T 720 380" class="path-sample"/>
+  <path d="M 80 420 Q 150 370 240 320 T 400 250 T 560 180 T 720 110" class="path-sample"/>
+  <path d="M 80 420 Q 150 388 240 365 T 400 330 T 560 295 T 720 250" class="path-sample"/>
+  <path d="M 80 420 Q 150 392 240 375 T 400 350 T 560 320 T 720 280" class="path-sample"/>
+  
+  <!-- Percentile band (p25-p75) -->
+  <path d="M 80 420 Q 150 390 240 370 T 400 340 T 560 300 T 720 260 L 720 310 Q 560 340 400 360 T 240 380 T 80 420 Z" class="area-band"/>
+  
+  <!-- Best case (p95) -->
+  <path d="M 80 420 Q 150 370 240 320 T 400 250 T 560 180 T 720 110" class="path-highlight"/>
+  
+  <!-- Median (p50) -->
+  <path d="M 80 420 Q 150 390 240 370 T 400 340 T 560 300 T 720 260" class="path-median"/>
+  
+  <!-- Annotations -->
+  <g transform="translate(580, 100)">
+    <line x1="0" y1="0" x2="30" y2="0" class="path-highlight"/>
+    <text x="40" y="5" class="chart-label" fill="#dc2626">最良5%（p95）</text>
+  </g>
+  
+  <g transform="translate(580, 250)">
+    <line x1="0" y1="0" x2="30" y2="0" class="path-median"/>
+    <text x="40" y="5" class="chart-label" fill="#2563eb">中央値（p50）</text>
+  </g>
+  
+  <g transform="translate(580, 300)">
+    <rect x="0" y="-8" width="30" height="16" class="area-band"/>
+    <text x="40" y="5" class="chart-label" fill="#3b82f6">25%～75%の範囲</text>
+  </g>
+  
+  <g transform="translate(580, 350)">
+    <line x1="0" y1="0" x2="30" y2="0" class="path-sample"/>
+    <text x="40" y="5" class="chart-label" fill="#94a3b8">個別シミュレーション</text>
+  </g>
+  
+  <!-- Bottom note -->
+  <text x="400" y="475" text-anchor="middle" class="chart-value" fill="#64748b">※ 毎年のリターンをランダム生成し、1,000回繰り返した結果の分布</text>
+</svg>

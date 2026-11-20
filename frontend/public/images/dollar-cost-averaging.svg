@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" style="max-width: 100%; height: auto;">
+  <defs>
+    <style>
+      .chart-title { font: bold 18px sans-serif; fill: #0f172a; }
+      .chart-label { font: 14px sans-serif; fill: #64748b; }
+      .chart-value { font: 12px sans-serif; fill: #475569; }
+      .axis { stroke: #cbd5e1; stroke-width: 1.5; }
+      .grid { stroke: #e2e8f0; stroke-width: 0.5; }
+      .price-line { stroke: #3b82f6; stroke-width: 2.5; fill: none; }
+      .bar-lump { fill: #dc2626; opacity: 0.8; }
+      .bar-dca { fill: #16a34a; opacity: 0.8; }
+    </style>
+  </defs>
+
+  <!-- Title -->
+  <text x="400" y="30" text-anchor="middle" class="chart-title">ドルコスト平均法：価格変動時の購入口数の違い</text>
+  
+  <!-- Price chart section -->
+  <g transform="translate(0, 50)">
+    <text x="80" y="20" class="chart-label">資産価格の推移</text>
+    
+    <!-- Grid -->
+    <line x1="80" y1="40" x2="80" y2="180" class="axis"/>
+    <line x1="80" y1="180" x2="720" y2="180" class="axis"/>
+    <line x1="80" y1="110" x2="720" y2="110" class="grid"/>
+    
+    <!-- Y-axis labels -->
+    <text x="70" y="45" text-anchor="end" class="chart-value">12,000円</text>
+    <text x="70" y="115" text-anchor="end" class="chart-value">10,000円</text>
+    <text x="70" y="185" text-anchor="end" class="chart-value">8,000円</text>
+    
+    <!-- X-axis labels -->
+    <text x="200" y="200" text-anchor="middle" class="chart-value">1ヶ月目</text>
+    <text x="400" y="200" text-anchor="middle" class="chart-value">2ヶ月目</text>
+    <text x="600" y="200" text-anchor="middle" class="chart-value">3ヶ月目</text>
+    
+    <!-- Price line -->
+    <path d="M 200 110 L 400 180 L 600 40" class="price-line"/>
+    <circle cx="200" cy="110" r="5" fill="#3b82f6"/>
+    <circle cx="400" cy="180" r="5" fill="#3b82f6"/>
+    <circle cx="600" cy="40" r="5" fill="#3b82f6"/>
+    
+    <!-- Price annotations -->
+    <text x="200" y="95" text-anchor="middle" class="chart-value" fill="#3b82f6" font-weight="bold">10,000円</text>
+    <text x="400" y="200" text-anchor="middle" class="chart-value" fill="#3b82f6" font-weight="bold">8,000円</text>
+    <text x="600" y="30" text-anchor="middle" class="chart-value" fill="#3b82f6" font-weight="bold">12,000円</text>
+  </g>
+  
+  <!-- Purchase amount comparison -->
+  <g transform="translate(0, 250)">
+    <text x="80" y="20" class="chart-label">購入方法による口数の違い</text>
+    
+    <!-- Grid -->
+    <line x1="80" y1="40" x2="80" y2="180" class="axis"/>
+    <line x1="80" y1="180" x2="720" y2="180" class="axis"/>
+    
+    <!-- Y-axis labels -->
+    <text x="70" y="45" text-anchor="end" class="chart-value">15口</text>
+    <text x="70" y="95" text-anchor="end" class="chart-value">10口</text>
+    <text x="70" y="145" text-anchor="end" class="chart-value">5口</text>
+    <text x="70" y="185" text-anchor="end" class="chart-value">0口</text>
+    
+    <!-- Lump sum bars -->
+    <rect x="150" y="90" width="80" height="90" class="bar-lump"/>
+    <rect x="350" y="180" width="80" height="0" class="bar-lump"/>
+    <rect x="550" y="180" width="80" height="0" class="bar-lump"/>
+    
+    <!-- DCA bars -->
+    <rect x="160" y="90" width="80" height="90" class="bar-dca"/>
+    <rect x="360" y="56" width="80" height="124" class="bar-dca"/>
+    <rect x="560" y="118" width="80" height="62" class="bar-dca"/>
+    
+    <!-- Values on bars -->
+    <text x="190" y="80" text-anchor="middle" class="chart-value" fill="#0f172a" font-weight="bold">10口</text>
+    <text x="400" y="46" text-anchor="middle" class="chart-value" fill="#0f172a" font-weight="bold">12.5口</text>
+    <text x="600" y="108" text-anchor="middle" class="chart-value" fill="#0f172a" font-weight="bold">8.33口</text>
+    
+    <!-- X-axis labels -->
+    <text x="190" y="200" text-anchor="middle" class="chart-value">1ヶ月目</text>
+    <text x="390" y="200" text-anchor="middle" class="chart-value">2ヶ月目</text>
+    <text x="590" y="200" text-anchor="middle" class="chart-value">3ヶ月目</text>
+    <text x="190" y="215" text-anchor="middle" class="chart-value" font-size="11px">(10,000円)</text>
+    <text x="390" y="215" text-anchor="middle" class="chart-value" font-size="11px">(8,000円)</text>
+    <text x="590" y="215" text-anchor="middle" class="chart-value" font-size="11px">(12,000円)</text>
+  </g>
+  
+  <!-- Legend -->
+  <g transform="translate(100, 460)">
+    <rect x="0" y="-10" width="20" height="15" class="bar-lump"/>
+    <text x="30" y="0" class="chart-label" fill="#dc2626">一括投資：初月に30万円（計30口）</text>
+    
+    <rect x="300" y="-10" width="20" height="15" class="bar-dca"/>
+    <text x="330" y="0" class="chart-label" fill="#16a34a">ドルコスト平均法：毎月10万円（計30.83口）</text>
+  </g>
+  
+  <!-- Summary -->
+  <text x="400" y="485" text-anchor="middle" class="chart-value" fill="#64748b">※ 価格が安い時に多く買える = 平均取得単価が下がる（9,731円 vs 10,000円）</text>
+</svg>

@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" style="max-width: 100%; height: auto;">
+  <defs>
+    <style>
+      .chart-title { font: bold 18px sans-serif; fill: #0f172a; }
+      .chart-label { font: 14px sans-serif; fill: #64748b; }
+      .chart-value { font: 12px sans-serif; fill: #475569; }
+      .axis { stroke: #cbd5e1; stroke-width: 1.5; }
+      .grid { stroke: #e2e8f0; stroke-width: 0.5; }
+      .dot-random { fill: #94a3b8; opacity: 0.4; }
+      .dot-current { fill: #f59e0b; stroke: #b45309; stroke-width: 2; }
+      .frontier { stroke: #2563eb; stroke-width: 3; fill: none; }
+      .sharpe-point { fill: #dc2626; stroke: #991b1b; stroke-width: 2; }
+    </style>
+  </defs>
+
+  <!-- Title -->
+  <text x="400" y="30" text-anchor="middle" class="chart-title">効率的フロンティア：最適なリスク・リターンの組み合わせ</text>
+  
+  <!-- Grid -->
+  <line x1="80" y1="80" x2="80" y2="420" class="axis"/>
+  <line x1="80" y1="420" x2="720" y2="420" class="axis"/>
+  <line x1="180" y1="420" x2="180" y2="80" class="grid"/>
+  <line x1="280" y1="420" x2="280" y2="80" class="grid"/>
+  <line x1="380" y1="420" x2="380" y2="80" class="grid"/>
+  <line x1="480" y1="420" x2="480" y2="80" class="grid"/>
+  <line x1="580" y1="420" x2="580" y2="80" class="grid"/>
+  <line x1="680" y1="420" x2="680" y2="80" class="grid"/>
+  <line x1="80" y1="350" x2="720" y2="350" class="grid"/>
+  <line x1="80" y1="280" x2="720" y2="280" class="grid"/>
+  <line x1="80" y1="210" x2="720" y2="210" class="grid"/>
+  <line x1="80" y1="140" x2="720" y2="140" class="grid"/>
+  
+  <!-- Y-axis labels (Return) -->
+  <text x="70" y="425" text-anchor="end" class="chart-value">0%</text>
+  <text x="70" y="355" text-anchor="end" class="chart-value">3%</text>
+  <text x="70" y="285" text-anchor="end" class="chart-value">6%</text>
+  <text x="70" y="215" text-anchor="end" class="chart-value">9%</text>
+  <text x="70" y="145" text-anchor="end" class="chart-value">12%</text>
+  <text x="70" y="85" text-anchor="end" class="chart-value">15%</text>
+  <text x="30" y="250" text-anchor="middle" class="chart-label" transform="rotate(-90 30 250)">期待リターン（年率）</text>
+  
+  <!-- X-axis labels (Risk) -->
+  <text x="80" y="445" text-anchor="middle" class="chart-value">0%</text>
+  <text x="180" y="445" text-anchor="middle" class="chart-value">5%</text>
+  <text x="280" y="445" text-anchor="middle" class="chart-value">10%</text>
+  <text x="380" y="445" text-anchor="middle" class="chart-value">15%</text>
+  <text x="480" y="445" text-anchor="middle" class="chart-value">20%</text>
+  <text x="580" y="445" text-anchor="middle" class="chart-value">25%</text>
+  <text x="680" y="445" text-anchor="middle" class="chart-value">30%</text>
+  <text x="400" y="475" text-anchor="middle" class="chart-label">リスク（年率標準偏差）</text>
+  
+  <!-- Random portfolio dots (300 samples) -->
+  <circle cx="150" cy="380" r="4" class="dot-random"/>
+  <circle cx="170" cy="370" r="4" class="dot-random"/>
+  <circle cx="190" cy="365" r="4" class="dot-random"/>
+  <circle cx="210" cy="355" r="4" class="dot-random"/>
+  <circle cx="230" cy="345" r="4" class="dot-random"/>
+  <circle cx="250" cy="340" r="4" class="dot-random"/>
+  <circle cx="270" cy="330" r="4" class="dot-random"/>
+  <circle cx="290" cy="325" r="4" class="dot-random"/>
+  <circle cx="310" cy="315" r="4" class="dot-random"/>
+  <circle cx="330" cy="310" r="4" class="dot-random"/>
+  <circle cx="350" cy="300" r="4" class="dot-random"/>
+  <circle cx="370" cy="295" r="4" class="dot-random"/>
+  <circle cx="390" cy="285" r="4" class="dot-random"/>
+  <circle cx="410" cy="280" r="4" class="dot-random"/>
+  <circle cx="430" cy="270" r="4" class="dot-random"/>
+  <circle cx="450" cy="265" r="4" class="dot-random"/>
+  <circle cx="470" cy="255" r="4" class="dot-random"/>
+  <circle cx="490" cy="250" r="4" class="dot-random"/>
+  <circle cx="510" cy="240" r="4" class="dot-random"/>
+  <circle cx="530" cy="235" r="4" class="dot-random"/>
+  <circle cx="550" cy="225" r="4" class="dot-random"/>
+  <circle cx="570" cy="220" r="4" class="dot-random"/>
+  <circle cx="160" cy="375" r="4" class="dot-random"/>
+  <circle cx="180" cy="368" r="4" class="dot-random"/>
+  <circle cx="200" cy="360" r="4" class="dot-random"/>
+  <circle cx="220" cy="350" r="4" class="dot-random"/>
+  <circle cx="240" cy="342" r="4" class="dot-random"/>
+  <circle cx="260" cy="335" r="4" class="dot-random"/>
+  <circle cx="280" cy="328" r="4" class="dot-random"/>
+  <circle cx="300" cy="320" r="4" class="dot-random"/>
+  <circle cx="320" cy="313" r="4" class="dot-random"/>
+  <circle cx="340" cy="305" r="4" class="dot-random"/>
+  <circle cx="360" cy="298" r="4" class="dot-random"/>
+  <circle cx="380" cy="290" r="4" class="dot-random"/>
+  <circle cx="400" cy="283" r="4" class="dot-random"/>
+  <circle cx="420" cy="275" r="4" class="dot-random"/>
+  <circle cx="440" cy="268" r="4" class="dot-random"/>
+  <circle cx="460" cy="260" r="4" class="dot-random"/>
+  <circle cx="480" cy="253" r="4" class="dot-random"/>
+  <circle cx="500" cy="245" r="4" class="dot-random"/>
+  <circle cx="520" cy="238" r="4" class="dot-random"/>
+  <circle cx="540" cy="230" r="4" class="dot-random"/>
+  <circle cx="560" cy="223" r="4" class="dot-random"/>
+  
+  <!-- Efficient Frontier curve -->
+  <path d="M 140 390 Q 200 350 280 310 T 400 260 T 520 220 T 620 195" class="frontier"/>
+  
+  <!-- Maximum Sharpe Ratio point -->
+  <circle cx="350" cy="280" r="7" class="sharpe-point"/>
+  <path d="M 350 280 L 350 265" stroke="#dc2626" stroke-width="1.5"/>
+  <path d="M 343 265 L 357 265 L 350 255 Z" fill="#dc2626"/>
+  
+  <!-- Current portfolio -->
+  <circle cx="380" cy="310" r="7" class="dot-current"/>
+  
+  <!-- Annotations -->
+  <g transform="translate(200, 100)">
+    <circle cx="0" cy="0" r="4" class="dot-random"/>
+    <text x="10" y="5" class="chart-label">ランダム配分（300通り）</text>
+  </g>
+  
+  <g transform="translate(200, 125)">
+    <line x1="0" y1="0" x2="30" y2="0" class="frontier"/>
+    <text x="40" y="5" class="chart-label" fill="#2563eb">効率的フロンティア</text>
+  </g>
+  
+  <g transform="translate(200, 150)">
+    <circle cx="0" cy="0" r="6" class="sharpe-point"/>
+    <text x="15" y="5" class="chart-label" fill="#dc2626">最大シャープレシオ点</text>
+  </g>
+  
+  <g transform="translate(200, 175)">
+    <circle cx="0" cy="0" r="6" class="dot-current"/>
+    <text x="15" y="5" class="chart-label" fill="#f59e0b">現在の配分</text>
+  </g>
+  
+  <!-- Explanation arrows and text -->
+  <text x="400" y="330" text-anchor="middle" class="chart-value" fill="#64748b" font-size="11px">← 非効率な領域（改善の余地あり）</text>
+  <text x="580" y="200" text-anchor="middle" class="chart-value" fill="#2563eb" font-size="11px">この線より上には</text>
+  <text x="580" y="215" text-anchor="middle" class="chart-value" fill="#2563eb" font-size="11px">到達できない</text>
+</svg>

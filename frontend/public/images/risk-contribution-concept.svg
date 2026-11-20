@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" style="max-width: 100%; height: auto;">
+  <defs>
+    <style>
+      .chart-title { font: bold 18px sans-serif; fill: #0f172a; }
+      .chart-label { font: 14px sans-serif; fill: #64748b; }
+      .chart-value { font: 12px sans-serif; fill: #475569; }
+      .axis { stroke: #cbd5e1; stroke-width: 1.5; }
+      .grid { stroke: #e2e8f0; stroke-width: 0.5; }
+      .bar-allocation { fill: #3b82f6; opacity: 0.7; }
+      .bar-risk { fill: #dc2626; opacity: 0.9; }
+    </style>
+  </defs>
+
+  <!-- Title -->
+  <text x="400" y="30" text-anchor="middle" class="chart-title">リスク寄与度：保有比率とリスク寄与度の違い</text>
+  
+  <!-- Allocation section -->
+  <g transform="translate(0, 60)">
+    <text x="150" y="0" text-anchor="middle" class="chart-label" font-weight="bold">保有比率（あなたが買った割合）</text>
+    
+    <!-- Grid -->
+    <line x1="80" y1="20" x2="80" y2="200" class="axis"/>
+    <line x1="80" y1="200" x2="220" y2="200" class="axis"/>
+    
+    <!-- Y-axis labels -->
+    <text x="70" y="25" text-anchor="end" class="chart-value">100%</text>
+    <text x="70" y="110" text-anchor="end" class="chart-value">50%</text>
+    <text x="70" y="205" text-anchor="end" class="chart-value">0%</text>
+    
+    <!-- Bars -->
+    <rect x="90" y="92" width="40" height="108" class="bar-allocation"/>
+    <rect x="150" y="128" width="40" height="72" class="bar-allocation"/>
+    <rect x="210" y="184" width="40" height="16" class="bar-allocation"/>
+    <rect x="270" y="164" width="40" height="36" class="bar-allocation"/>
+    
+    <!-- Values -->
+    <text x="110" y="85" text-anchor="middle" class="chart-value" font-weight="bold">60%</text>
+    <text x="170" y="120" text-anchor="middle" class="chart-value" font-weight="bold">40%</text>
+    <text x="230" y="177" text-anchor="middle" class="chart-value" font-weight="bold">5%</text>
+    <text x="290" y="157" text-anchor="middle" class="chart-value" font-weight="bold">10%</text>
+    
+    <!-- Labels -->
+    <text x="110" y="220" text-anchor="middle" class="chart-value">株式</text>
+    <text x="170" y="220" text-anchor="middle" class="chart-value">債券</text>
+    <text x="230" y="220" text-anchor="middle" class="chart-value">金</text>
+    <text x="290" y="220" text-anchor="middle" class="chart-value">REIT</text>
+  </g>
+  
+  <!-- Risk contribution section -->
+  <g transform="translate(400, 60)">
+    <text x="150" y="0" text-anchor="middle" class="chart-label" font-weight="bold">リスク寄与度（全体リスクへの影響）</text>
+    
+    <!-- Grid -->
+    <line x1="80" y1="20" x2="80" y2="200" class="axis"/>
+    <line x1="80" y1="200" x2="220" y2="200" class="axis"/>
+    
+    <!-- Y-axis labels -->
+    <text x="70" y="25" text-anchor="end" class="chart-value">100%</text>
+    <text x="70" y="110" text-anchor="end" class="chart-value">50%</text>
+    <text x="70" y="205" text-anchor="end" class="chart-value">0%</text>
+    
+    <!-- Bars -->
+    <rect x="90" y="29" width="40" height="171" class="bar-risk"/>
+    <rect x="150" y="173" width="40" height="27" class="bar-risk"/>
+    <rect x="210" y="196" width="40" height="4" class="bar-risk"/>
+    <rect x="270" y="182" width="40" height="18" class="bar-risk"/>
+    
+    <!-- Values -->
+    <text x="110" y="22" text-anchor="middle" class="chart-value" font-weight="bold" fill="#dc2626">85%</text>
+    <text x="170" y="166" text-anchor="middle" class="chart-value" font-weight="bold" fill="#dc2626">12%</text>
+    <text x="230" y="189" text-anchor="middle" class="chart-value" font-weight="bold" fill="#dc2626">2%</text>
+    <text x="290" y="175" text-anchor="middle" class="chart-value" font-weight="bold" fill="#dc2626">8%</text>
+    
+    <!-- Labels -->
+    <text x="110" y="220" text-anchor="middle" class="chart-value">株式</text>
+    <text x="170" y="220" text-anchor="middle" class="chart-value">債券</text>
+    <text x="230" y="220" text-anchor="middle" class="chart-value">金</text>
+    <text x="290" y="220" text-anchor="middle" class="chart-value">REIT</text>
+  </g>
+  
+  <!-- Annotations -->
+  <g transform="translate(80, 310)">
+    <text x="0" y="0" class="chart-label" fill="#0f172a" font-weight="bold">なぜ違いが生じるのか？</text>
+    
+    <text x="0" y="25" class="chart-value">• <tspan font-weight="bold">株式</tspan>: 保有60%だが、リスク（標準偏差）が大きく、他資産と相関も高いため、</text>
+    <text x="20" y="42" class="chart-value">全体リスクへの影響は85%にもなる。</text>
+    
+    <text x="0" y="70" class="chart-value">• <tspan font-weight="bold">債券</tspan>: 保有40%だが、リスクが小さく株式との相関も低いため、</text>
+    <text x="20" y="87" class="chart-value">全体リスクへの影響はわずか12%。安定化に貢献している。</text>
+    
+    <text x="0" y="115" class="chart-value">• <tspan font-weight="bold">金</tspan>: 保有5%、かつ株式と逆相関に近い動きをするため、</text>
+    <text x="20" y="132" class="chart-value">リスク寄与度はわずか2%。分散効果が大きい。</text>
+  </g>
+  
+  <!-- Key insight box -->
+  <g transform="translate(80, 430)">
+    <rect x="0" y="0" width="640" height="50" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1" rx="6"/>
+    <text x="320" y="20" text-anchor="middle" class="chart-label" fill="#1e40af" font-weight="bold">
+      リスク寄与度を見ることで「実質的にどの資産に依存しているか」が分かる
+    </text>
+    <text x="320" y="38" text-anchor="middle" class="chart-value" fill="#1e40af">
+      株式のリスク寄与度が80%超なら、実質的に「株式集中投資」と同じリスクを取っている
+    </text>
+  </g>
+</svg>
