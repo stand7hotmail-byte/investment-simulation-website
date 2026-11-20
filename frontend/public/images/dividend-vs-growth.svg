@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" style="max-width: 100%; height: auto;">
+  <defs>
+    <style>
+      .chart-title { font: bold 18px sans-serif; fill: #0f172a; }
+      .chart-label { font: 14px sans-serif; fill: #64748b; }
+      .chart-value { font: 12px sans-serif; fill: #475569; }
+      .axis { stroke: #cbd5e1; stroke-width: 1.5; }
+      .grid { stroke: #e2e8f0; stroke-width: 0.5; }
+      .line-sp500 { stroke: #2563eb; stroke-width: 3; fill: none; }
+      .line-dividend { stroke: #f59e0b; stroke-width: 3; fill: none; }
+      .area-sp500 { fill: #2563eb; opacity: 0.1; }
+      .area-dividend { fill: #f59e0b; opacity: 0.1; }
+    </style>
+  </defs>
+
+  <!-- Title -->
+  <text x="400" y="30" text-anchor="middle" class="chart-title">20年間の資産推移比較（配当再投資込み）</text>
+  
+  <!-- Grid -->
+  <line x1="80" y1="80" x2="80" y2="420" class="axis"/>
+  <line x1="80" y1="420" x2="720" y2="420" class="axis"/>
+  <line x1="80" y1="140" x2="720" y2="140" class="grid"/>
+  <line x1="80" y1="210" x2="720" y2="210" class="grid"/>
+  <line x1="80" y1="280" x2="720" y2="280" class="grid"/>
+  <line x1="80" y1="350" x2="720" y2="350" class="grid"/>
+  
+  <!-- Y-axis labels -->
+  <text x="70" y="85" text-anchor="end" class="chart-value">800万円</text>
+  <text x="70" y="145" text-anchor="end" class="chart-value">700万円</text>
+  <text x="70" y="215" text-anchor="end" class="chart-value">500万円</text>
+  <text x="70" y="285" text-anchor="end" class="chart-value">300万円</text>
+  <text x="70" y="355" text-anchor="end" class="chart-value">150万円</text>
+  <text x="70" y="425" text-anchor="end" class="chart-value">100万円</text>
+  
+  <!-- X-axis labels -->
+  <text x="80" y="445" text-anchor="start" class="chart-value">0年</text>
+  <text x="240" y="445" text-anchor="middle" class="chart-value">5年</text>
+  <text x="400" y="445" text-anchor="middle" class="chart-value">10年</text>
+  <text x="560" y="445" text-anchor="middle" class="chart-value">15年</text>
+  <text x="720" y="445" text-anchor="end" class="chart-value">20年</text>
+  
+  <!-- S&P500 area and line -->
+  <path d="M 80 420 Q 160 395 240 360 T 400 280 T 560 180 T 720 80" class="line-sp500"/>
+  <path d="M 80 420 Q 160 395 240 360 T 400 280 T 560 180 T 720 80 L 720 420 Z" class="area-sp500"/>
+  
+  <!-- Dividend ETF area and line -->
+  <path d="M 80 420 Q 160 400 240 375 T 400 320 T 560 245 T 720 160" class="line-dividend"/>
+  <path d="M 80 420 Q 160 400 240 375 T 400 320 T 560 245 T 720 160 L 720 420 Z" class="area-dividend"/>
+  
+  <!-- Final values -->
+  <g transform="translate(720, 70)">
+    <circle cx="0" cy="0" r="5" fill="#2563eb"/>
+    <text x="10" y="5" class="chart-value" font-weight="bold" fill="#2563eb">730万円</text>
+  </g>
+  
+  <g transform="translate(720, 150)">
+    <circle cx="0" cy="0" r="5" fill="#f59e0b"/>
+    <text x="10" y="5" class="chart-value" font-weight="bold" fill="#f59e0b">520万円</text>
+  </g>
+  
+  <!-- Legend -->
+  <g transform="translate(100, 100)">
+    <line x1="0" y1="0" x2="40" y2="0" class="line-sp500"/>
+    <text x="50" y="5" class="chart-label" fill="#2563eb" font-weight="bold">S&P500（年率10.5%）</text>
+  </g>
+  
+  <g transform="translate(100, 130)">
+    <line x1="0" y1="0" x2="40" y2="0" class="line-dividend"/>
+    <text x="50" y="5" class="chart-label" fill="#f59e0b" font-weight="bold">高配当ETF（年率8.5%）</text>
+  </g>
+  
+  <!-- Annotations -->
+  <g transform="translate(400, 200)">
+    <path d="M 0 0 L 30 -40" stroke="#dc2626" stroke-width="1.5" fill="none" marker-end="url(#arrowhead)"/>
+    <text x="35" y="-45" class="chart-value" fill="#dc2626" font-weight="bold">差額: 210万円</text>
+    <text x="35" y="-30" class="chart-value" fill="#dc2626">複利効果の差</text>
+  </g>
+  
+  <!-- Bottom note -->
+  <text x="400" y="470" text-anchor="middle" class="chart-value" fill="#64748b">※ 初期投資100万円、配当は全て再投資、税引前での試算</text>
+  <text x="400" y="488" text-anchor="middle" class="chart-value" fill="#64748b">実際には配当課税（28%）があるため、高配当ETFの不利はさらに拡大</text>
+</svg>
