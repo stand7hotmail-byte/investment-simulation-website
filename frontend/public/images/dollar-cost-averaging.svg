@@ -85,14 +85,14 @@
   </g>
   
   <!-- Legend -->
-  <g transform="translate(100, 460)">
+  <g transform="translate(80, 458)">
     <rect x="0" y="-10" width="20" height="15" class="bar-lump"/>
-    <text x="30" y="0" class="chart-label" fill="#dc2626">一括投資：初月に30万円（計30口）</text>
+    <text x="28" y="0" class="chart-label" fill="#dc2626" font-size="13px">一括投資：初月に30万円（計30口）</text>
     
-    <rect x="300" y="-10" width="20" height="15" class="bar-dca"/>
-    <text x="330" y="0" class="chart-label" fill="#16a34a">ドルコスト平均法：毎月10万円（計30.83口）</text>
+    <rect x="320" y="-10" width="20" height="15" class="bar-dca"/>
+    <text x="348" y="0" class="chart-label" fill="#16a34a" font-size="13px">積立：毎月10万円（計30.83口）</text>
   </g>
   
   <!-- Summary -->
-  <text x="400" y="485" text-anchor="middle" class="chart-value" fill="#64748b">※ 価格が安い時に多く買える = 平均取得単価が下がる（9,731円 vs 10,000円）</text>
+  <text x="400" y="488" text-anchor="middle" class="chart-value" fill="#64748b" font-size="11px">※ 価格が安い時に多く買える = 平均取得単価が下がる（9,731円 vs 10,000円）</text>
 </svg>

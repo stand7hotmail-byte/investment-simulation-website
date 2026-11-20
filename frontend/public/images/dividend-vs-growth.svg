@@ -59,24 +59,23 @@
   </g>
   
   <!-- Legend -->
-  <g transform="translate(100, 100)">
+  <g transform="translate(100, 95)">
     <line x1="0" y1="0" x2="40" y2="0" class="line-sp500"/>
-    <text x="50" y="5" class="chart-label" fill="#2563eb" font-weight="bold">S&P500（年率10.5%）</text>
+    <text x="50" y="5" class="chart-label" fill="#2563eb" font-weight="bold" font-size="13px">S&P500（年率10.5%）</text>
   </g>
   
-  <g transform="translate(100, 130)">
+  <g transform="translate(100, 120)">
     <line x1="0" y1="0" x2="40" y2="0" class="line-dividend"/>
-    <text x="50" y="5" class="chart-label" fill="#f59e0b" font-weight="bold">高配当ETF（年率8.5%）</text>
+    <text x="50" y="5" class="chart-label" fill="#f59e0b" font-weight="bold" font-size="13px">高配当ETF（年率8.5%）</text>
   </g>
   
   <!-- Annotations -->
-  <g transform="translate(400, 200)">
-    <path d="M 0 0 L 30 -40" stroke="#dc2626" stroke-width="1.5" fill="none" marker-end="url(#arrowhead)"/>
-    <text x="35" y="-45" class="chart-value" fill="#dc2626" font-weight="bold">差額: 210万円</text>
-    <text x="35" y="-30" class="chart-value" fill="#dc2626">複利効果の差</text>
+  <g transform="translate(400, 210)">
+    <text x="0" y="0" class="chart-value" fill="#dc2626" font-weight="bold" font-size="12px">差額: 210万円</text>
+    <text x="0" y="15" class="chart-value" fill="#dc2626" font-size="11px">複利効果の差</text>
   </g>
   
   <!-- Bottom note -->
-  <text x="400" y="470" text-anchor="middle" class="chart-value" fill="#64748b">※ 初期投資100万円、配当は全て再投資、税引前での試算</text>
-  <text x="400" y="488" text-anchor="middle" class="chart-value" fill="#64748b">実際には配当課税（28%）があるため、高配当ETFの不利はさらに拡大</text>
+  <text x="400" y="470" text-anchor="middle" class="chart-value" fill="#64748b" font-size="11px">※ 初期投資100万円、配当は全て再投資、税引前での試算</text>
+  <text x="400" y="488" text-anchor="middle" class="chart-value" fill="#64748b" font-size="10px">実際には配当課税（28%）があるため、高配当ETFの不利はさらに拡大</text>
 </svg>

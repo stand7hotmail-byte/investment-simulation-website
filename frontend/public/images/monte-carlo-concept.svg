@@ -61,26 +61,26 @@
   <path d="M 80 420 Q 150 390 240 370 T 400 340 T 560 300 T 720 260" class="path-median"/>
   
   <!-- Annotations -->
-  <g transform="translate(580, 100)">
+  <g transform="translate(540, 95)">
     <line x1="0" y1="0" x2="30" y2="0" class="path-highlight"/>
-    <text x="40" y="5" class="chart-label" fill="#dc2626">最良5%（p95）</text>
+    <text x="40" y="5" class="chart-label" fill="#dc2626" font-size="13px">最良5%（p95）</text>
   </g>
   
-  <g transform="translate(580, 250)">
+  <g transform="translate(540, 245)">
     <line x1="0" y1="0" x2="30" y2="0" class="path-median"/>
-    <text x="40" y="5" class="chart-label" fill="#2563eb">中央値（p50）</text>
+    <text x="40" y="5" class="chart-label" fill="#2563eb" font-size="13px">中央値（p50）</text>
   </g>
   
-  <g transform="translate(580, 300)">
+  <g transform="translate(540, 295)">
     <rect x="0" y="-8" width="30" height="16" class="area-band"/>
-    <text x="40" y="5" class="chart-label" fill="#3b82f6">25%～75%の範囲</text>
+    <text x="40" y="5" class="chart-label" fill="#3b82f6" font-size="13px">25%～75%の範囲</text>
   </g>
   
-  <g transform="translate(580, 350)">
+  <g transform="translate(540, 345)">
     <line x1="0" y1="0" x2="30" y2="0" class="path-sample"/>
-    <text x="40" y="5" class="chart-label" fill="#94a3b8">個別シミュレーション</text>
+    <text x="40" y="5" class="chart-label" fill="#94a3b8" font-size="13px">個別シミュレーション</text>
   </g>
   
   <!-- Bottom note -->
-  <text x="400" y="475" text-anchor="middle" class="chart-value" fill="#64748b">※ 毎年のリターンをランダム生成し、1,000回繰り返した結果の分布</text>
+  <text x="400" y="475" text-anchor="middle" class="chart-value" fill="#64748b" font-size="11px">※ 毎年のリターンをランダム生成し、1,000回繰り返した結果の分布</text>
 </svg>

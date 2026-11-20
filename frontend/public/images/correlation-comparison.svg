@@ -42,21 +42,21 @@
   <path d="M 80 230 L 150 260 L 220 280 L 290 250 L 360 270 L 430 300 L 500 320 L 570 290 L 640 310 L 720 340" class="line-negative" stroke-dasharray="5,5" opacity="0.7"/>
   
   <!-- Legend -->
-  <g transform="translate(80, 430)">
+  <g transform="translate(100, 420)">
     <line x1="0" y1="0" x2="30" y2="0" class="line-high"/>
-    <text x="40" y="5" class="chart-label">高い正の相関（+0.8）: 同じ方向に動く</text>
+    <text x="40" y="5" class="chart-label">高い正の相関（+0.8）同じ方向に動く</text>
   </g>
   
-  <g transform="translate(80, 455)">
+  <g transform="translate(100, 445)">
     <line x1="0" y1="0" x2="30" y2="0" class="line-low"/>
-    <text x="40" y="5" class="chart-label">相関なし（0.0）: 独立した動き</text>
+    <text x="40" y="5" class="chart-label">相関なし（0.0）独立した動き</text>
   </g>
   
-  <g transform="translate(80, 480)">
+  <g transform="translate(100, 470)">
     <line x1="0" y1="0" x2="30" y2="0" class="line-negative"/>
-    <text x="40" y="5" class="chart-label">負の相関（-0.8）: 反対方向に動く</text>
+    <text x="40" y="5" class="chart-label">負の相関（-0.8）反対方向に動く</text>
   </g>
   
   <!-- Annotations -->
-  <text x="400" y="470" text-anchor="middle" class="chart-value" fill="#64748b">※実線と点線は同じポートフォリオ内の2つの資産を表現</text>
+  <text x="400" y="492" text-anchor="middle" class="chart-value" fill="#64748b" font-size="11px">※実線と点線は同じポートフォリオ内の2つの資産を表現</text>
 </svg>

@@ -46,24 +46,24 @@
   <path d="M 80 220 Q 200 190 280 200 T 440 185 T 600 175 T 720 160" class="line-diversified"/>
   
   <!-- Annotations -->
-  <g transform="translate(440, 110)">
+  <g transform="translate(420, 100)">
     <circle cx="0" cy="0" r="4" fill="#dc2626"/>
-    <text x="10" y="5" class="chart-label" fill="#dc2626">単一資産（株式100%）</text>
-    <text x="10" y="22" class="chart-value" fill="#dc2626">大きな変動・急落リスク</text>
+    <text x="10" y="5" class="chart-label" fill="#dc2626" font-size="13px">単一資産（株式100%）</text>
+    <text x="10" y="21" class="chart-value" fill="#dc2626" font-size="11px">大きな変動・急落リスク</text>
   </g>
   
-  <g transform="translate(440, 230)">
+  <g transform="translate(420, 240)">
     <circle cx="0" cy="0" r="4" fill="#16a34a"/>
-    <text x="10" y="5" class="chart-label" fill="#16a34a">分散投資（株・債券・金）</text>
-    <text x="10" y="22" class="chart-value" fill="#16a34a">変動を抑えて安定成長</text>
+    <text x="10" y="5" class="chart-label" fill="#16a34a" font-size="13px">分散投資（株・債券・金）</text>
+    <text x="10" y="21" class="chart-value" fill="#16a34a" font-size="11px">変動を抑えて安定成長</text>
   </g>
   
   <!-- Legend -->
-  <g transform="translate(80, 410)">
-    <text x="0" y="0" class="chart-value" fill="#64748b">※ 薄い色の帯は価格変動の範囲（標準偏差の幅）を表す</text>
+  <g transform="translate(80, 405)">
+    <text x="0" y="0" class="chart-value" fill="#64748b" font-size="11px">※ 薄い色の帯は価格変動の範囲（標準偏差の幅）を表す</text>
   </g>
   
-  <g transform="translate(80, 430)">
-    <text x="0" y="0" class="chart-value" fill="#64748b">同じリターンでも、分散投資は「途中の急落」を抑えられる = 長期継続しやすい</text>
+  <g transform="translate(80, 425)">
+    <text x="0" y="0" class="chart-value" fill="#64748b" font-size="11px">同じリターンでも、分散投資は途中の急落を抑えられる = 長期継続しやすい</text>
   </g>
 </svg>

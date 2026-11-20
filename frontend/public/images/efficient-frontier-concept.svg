@@ -106,28 +106,28 @@
   <circle cx="380" cy="310" r="7" class="dot-current"/>
   
   <!-- Annotations -->
-  <g transform="translate(200, 100)">
+  <g transform="translate(120, 95)">
     <circle cx="0" cy="0" r="4" class="dot-random"/>
-    <text x="10" y="5" class="chart-label">ランダム配分（300通り）</text>
+    <text x="10" y="5" class="chart-label" font-size="13px">ランダム配分（300通り）</text>
   </g>
   
-  <g transform="translate(200, 125)">
+  <g transform="translate(120, 120)">
     <line x1="0" y1="0" x2="30" y2="0" class="frontier"/>
-    <text x="40" y="5" class="chart-label" fill="#2563eb">効率的フロンティア</text>
+    <text x="40" y="5" class="chart-label" fill="#2563eb" font-size="13px">効率的フロンティア</text>
   </g>
   
-  <g transform="translate(200, 150)">
+  <g transform="translate(120, 145)">
     <circle cx="0" cy="0" r="6" class="sharpe-point"/>
-    <text x="15" y="5" class="chart-label" fill="#dc2626">最大シャープレシオ点</text>
+    <text x="15" y="5" class="chart-label" fill="#dc2626" font-size="13px">最大シャープレシオ点</text>
   </g>
   
-  <g transform="translate(200, 175)">
+  <g transform="translate(120, 170)">
     <circle cx="0" cy="0" r="6" class="dot-current"/>
-    <text x="15" y="5" class="chart-label" fill="#f59e0b">現在の配分</text>
+    <text x="15" y="5" class="chart-label" fill="#f59e0b" font-size="13px">現在の配分</text>
   </g>
   
   <!-- Explanation arrows and text -->
-  <text x="400" y="330" text-anchor="middle" class="chart-value" fill="#64748b" font-size="11px">← 非効率な領域（改善の余地あり）</text>
-  <text x="580" y="200" text-anchor="middle" class="chart-value" fill="#2563eb" font-size="11px">この線より上には</text>
-  <text x="580" y="215" text-anchor="middle" class="chart-value" fill="#2563eb" font-size="11px">到達できない</text>
+  <text x="350" y="340" text-anchor="middle" class="chart-value" fill="#64748b" font-size="10px">← 非効率な領域（改善余地あり）</text>
+  <text x="620" y="185" text-anchor="middle" class="chart-value" fill="#2563eb" font-size="10px">この線より上には</text>
+  <text x="620" y="198" text-anchor="middle" class="chart-value" fill="#2563eb" font-size="10px">到達できない</text>
 </svg>

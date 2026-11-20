@@ -74,30 +74,30 @@
   </g>
   
   <!-- Comparison explanation -->
-  <g transform="translate(80, 410)">
-    <rect x="0" y="0" width="640" height="70" fill="#fef3c7" stroke="#fde68a" stroke-width="1" rx="6"/>
+  <g transform="translate(80, 415)">
+    <rect x="0" y="0" width="640" height="68" fill="#fef3c7" stroke="#fde68a" stroke-width="1" rx="6"/>
     
-    <text x="320" y="20" text-anchor="middle" class="chart-label" fill="#78350f" font-weight="bold">
+    <text x="320" y="18" text-anchor="middle" class="chart-label" fill="#78350f" font-weight="bold" font-size="12px">
       配当課税の影響：年率換算で1%近い差
     </text>
     
-    <text x="320" y="38" text-anchor="middle" class="chart-value" fill="#78350f">
-      • S&P500: 配当1.5% × 28%税金 = 年0.42%の税負担
+    <text x="320" y="34" text-anchor="middle" class="chart-value" fill="#78350f" font-size="11px">
+      S&P500: 配当1.5% × 28%税 = 年0.42%の負担
     </text>
     
-    <text x="320" y="53" text-anchor="middle" class="chart-value" fill="#78350f">
-      • 高配当ETF: 配当4.0% × 28%税金 = 年1.12%の税負担
+    <text x="320" y="48" text-anchor="middle" class="chart-value" fill="#78350f" font-size="11px">
+      高配当: 配当4.0% × 28%税 = 年1.12%の負担
     </text>
     
-    <text x="320" y="68" text-anchor="middle" class="chart-value" fill="#78350f" font-weight="bold">
+    <text x="320" y="62" text-anchor="middle" class="chart-value" fill="#78350f" font-weight="bold" font-size="11px">
       → 差0.7%が20年複利で累積し、最終資産で200万円以上の差に
     </text>
   </g>
   
   <!-- Legend -->
-  <g transform="translate(650, 120)">
+  <g transform="translate(620, 115)">
     <rect x="0" y="0" width="15" height="15" class="bar-tax"/>
-    <text x="20" y="12" class="chart-value" fill="#dc2626">配当税28%</text>
-    <text x="0" y="30" class="chart-value" fill="#64748b" font-size="11px">（米10% + 日20.315%）</text>
+    <text x="20" y="12" class="chart-value" fill="#dc2626" font-size="12px">配当税28%</text>
+    <text x="0" y="28" class="chart-value" fill="#64748b" font-size="10px">（米10%+日20%）</text>
   </g>
 </svg>
