@@ -5,3 +5,4 @@ frontend/.next/
 frontend/tsconfig.tsbuildinfo
 next-env.d.ts
 .vercel
+.superpowers/
