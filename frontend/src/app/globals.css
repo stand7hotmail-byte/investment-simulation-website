@@ -21,9 +21,176 @@ body {
 }
 
 .page {
-  max-width: 1180px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 32px 20px 80px;
+  padding: 24px 20px 80px;
+}
+
+/* 2カラム・スプリットレイアウト（PC / モバイル対応） */
+.layout-split {
+  display: block;
+}
+
+.panel-inputs {
+  margin-bottom: 24px;
+}
+
+.panel-results {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .layout-split {
+    display: grid;
+    grid-template-columns: minmax(380px, 460px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .panel-inputs {
+    position: sticky;
+    top: 20px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    padding-right: 6px;
+    margin-bottom: 0;
+  }
+  .panel-inputs::-webkit-scrollbar {
+    width: 6px;
+  }
+  .panel-inputs::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+  }
+}
+
+/* モバイル用タブ切り替えバー */
+.mobile-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg);
+  padding: 8px 0;
+}
+
+@media (min-width: 1024px) {
+  .mobile-tabs {
+    display: none;
+  }
+}
+
+.mobile-tab-btn {
+  flex: 1;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.mobile-tab-btn:hover {
+  border-color: #94a3b8;
+  color: var(--text);
+}
+
+.mobile-tab-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+/* アコーディオン・詳細設定 */
+.collapsible-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.collapsible-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  cursor: pointer;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--text);
+  list-style: none;
+  background: #ffffff;
+  transition: background 0.15s ease;
+}
+
+.collapsible-summary::-webkit-details-marker {
+  display: none;
+}
+
+.collapsible-summary:hover {
+  background: #f8fafc;
+}
+
+.collapsible-summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.collapsible-icon {
+  font-size: 0.8rem;
+  color: var(--muted);
+  transition: transform 0.2s ease;
+}
+
+details[open] > .collapsible-summary .collapsible-icon {
+  transform: rotate(180deg);
+}
+
+.collapsible-body {
+  padding: 0 20px 20px;
+  border-top: 1px solid var(--border);
+}
+
+/* プリセット選択ボタン群 */
+.preset-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.preset-btn {
+  padding: 6px 12px;
+  min-height: 36px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text);
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.preset-btn:hover {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: var(--accent);
+}
+
+.preset-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 .hero {
@@ -106,16 +273,20 @@ input[type="number"],
 input[type="text"],
 td input {
   width: 100%;
-  padding: 6px 8px;
+  padding: 8px 10px;
+  min-height: 38px;
   border: 1px solid var(--border);
   border-radius: 6px;
   font: inherit;
   font-size: 0.9rem;
   background: #fff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-input:focus {
+input:focus,
+input:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -1px;
+  border-color: var(--accent);
 }
 
 .dot {
