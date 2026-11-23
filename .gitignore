@@ -3,6 +3,7 @@ backend/__pycache__/
 frontend/node_modules/
 .next/
 frontend/.next/
+frontend/frontend/
 frontend/tsconfig.tsbuildinfo
 next-env.d.ts
 .vercel

@@ -68,6 +68,24 @@ export const DEFAULT_ASSETS: Asset[] = MARKET.assets.map((a, i) => ({
 
 export const DEFAULT_RISK_FREE_RATE = MARKET.riskFreeRate;
 
+export const DEFAULT_STRATEGIES = [
+  {
+    id: "risk_parity",
+    name: "リスクパリティ (Risk Parity)",
+    description: "各資産のリスク寄与度を均等にするアプローチ。",
+  },
+  {
+    id: "gmv",
+    name: "最小分散ポートフォリオ (GMV)",
+    description: "ポートフォリオ全体の価格変動（リスク）を最小化する。",
+  },
+  {
+    id: "msr",
+    name: "最大シャープレシオ (MSR)",
+    description: "リスク単位あたりのリターン（効率性）を最大化する。",
+  },
+];
+
 export function makeCorrelation(n: number): number[][] {
   const known = MARKET.correlation;
   if (known.length === n) return known.map((row) => [...row]);

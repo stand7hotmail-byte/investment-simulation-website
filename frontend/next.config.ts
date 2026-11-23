@@ -6,10 +6,14 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   async rewrites() {
+    const backendUrl =
+      process.env.BACKEND_URL ||
+      process.env.NEXT_PUBLIC_API_URL ||
+      "https://investment-simulation-website.onrender.com";
     return [
       {
         source: "/api/:path*",
-        destination: "https://investment-simulation-website.onrender.com/api/:path*",
+        destination: `${backendUrl}/api/:path*`,
       },
     ];
   },

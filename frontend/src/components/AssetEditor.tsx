@@ -1,7 +1,12 @@
 "use client";
 
 import { PALETTE } from "@/lib/defaults";
-import { getEqualWeights, getStocksOnlyWeights, resetToDefaults } from "@/lib/presets";
+import {
+  getEqualWeights,
+  getStocksOnlyWeights,
+  getRiskParityWeights,
+  resetToDefaults,
+} from "@/lib/presets";
 import type { Asset } from "@/lib/types";
 
 interface Props {
@@ -46,6 +51,14 @@ export default function AssetEditor({ assets, onChange }: Props) {
           onClick={() => onChange(getEqualWeights(assets))}
         >
           均等配分
+        </button>
+        <button
+          type="button"
+          className="preset-btn"
+          onClick={() => onChange(getRiskParityWeights(assets))}
+          title="各資産のリスク（σ）の逆数に比例して配分します"
+        >
+          ⚖️ リスクパリティ
         </button>
         <button
           type="button"

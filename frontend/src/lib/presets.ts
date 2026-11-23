@@ -37,6 +37,24 @@ export function getStocksOnlyWeights(assets: Asset[]): Asset[] {
   });
 }
 
+export function getRiskParityWeights(assets: Asset[]): Asset[] {
+  if (assets.length === 0) return [];
+  const invVols = assets.map((a) => 1 / Math.max(a.volatility, 1e-4));
+  const sumInv = invVols.reduce((s, v) => s + v, 0);
+
+  let allocated = 0;
+  return assets.map((a, i) => {
+    if (i === assets.length - 1) {
+      const weight = Math.round((100 - allocated) * 10) / 10;
+      return { ...a, weight };
+    }
+    const raw = (invVols[i] / sumInv) * 100;
+    const weight = Math.round(raw * 10) / 10;
+    allocated += weight;
+    return { ...a, weight };
+  });
+}
+
 export function resetToDefaults(): Asset[] {
   return DEFAULT_ASSETS.map((a) => ({ ...a }));
 }

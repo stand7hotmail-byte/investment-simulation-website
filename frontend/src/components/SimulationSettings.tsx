@@ -1,5 +1,7 @@
 "use client";
 
+import { DEFAULT_STRATEGIES } from "@/lib/defaults";
+
 export interface SimSettings {
   initialInvestment: number;
   monthlyContribution: number;
@@ -22,6 +24,9 @@ const num = (v: string, fallback = 0) => {
 export default function SimulationSettings({ value, onChange, strategies = [] }: Props) {
   const set = <K extends keyof SimSettings>(k: K, v: SimSettings[K]) =>
     onChange({ ...value, [k]: v });
+
+  const availableStrategies =
+    strategies.length > 0 ? strategies : DEFAULT_STRATEGIES;
 
   return (
     <section className="card" aria-label="積立条件設定">
@@ -78,22 +83,36 @@ export default function SimulationSettings({ value, onChange, strategies = [] }:
             }
           />
         </label>
-        {strategies.length > 0 && (
-          <label>
-            <span>投資戦略</span>
-            <select
-              value={value.strategyId ?? ""}
-              onChange={(e) => set("strategyId", e.target.value || undefined)}
+        <label style={{ gridColumn: "1 / -1" }}>
+          <span>投資配分戦略（自動最適化）</span>
+          <select
+            value={value.strategyId ?? ""}
+            onChange={(e) => set("strategyId", e.target.value || undefined)}
+            style={{
+              fontWeight: value.strategyId ? 600 : "normal",
+              color: value.strategyId ? "var(--accent)" : "inherit",
+            }}
+          >
+            <option value="">カスタム（上記アセット構成の手動ウェイトを使用）</option>
+            {availableStrategies.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+          {value.strategyId && (
+            <span
+              style={{
+                display: "block",
+                fontSize: "0.76rem",
+                color: "var(--accent)",
+                marginTop: 4,
+              }}
             >
-              <option value="">カスタム（手動ウェイト）</option>
-              {strategies.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
+              ※「{availableStrategies.find((s) => s.id === value.strategyId)?.name}」で自動最適化した配分でシミュレーションを実行します。
+            </span>
+          )}
+        </label>
       </div>
       <div className="quick-row" style={{ marginTop: 14 }}>
         <span style={{ fontWeight: 600 }}>積立額クイック:</span>
