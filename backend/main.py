@@ -155,3 +155,9 @@ def strategy_allocate(payload: StrategyAllocateRequest) -> dict:
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return {"weights": [float(w) for w in weights]}
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("main:app", host="127.0.0.1", port=8000)
+
