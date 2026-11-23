@@ -11,7 +11,14 @@ from models import (
     ProjectionResponse,
     StrategyAllocateRequest,
 )
-from strategies_py.strategies import RiskParityStrategy, GMVStrategy, MSRStrategy
+from strategies_py.strategies import (
+    RiskParityStrategy,
+    GMVStrategy,
+    MSRStrategy,
+    EqualWeightStrategy,
+    MDPStrategy,
+    HRPStrategy,
+)
 import numpy as np
 from simulation import (
     efficient_frontier,
@@ -129,9 +136,36 @@ def monte_carlo_endpoint(payload: MonteCarloRequest) -> dict:
 def get_strategies() -> dict:
     return {
         "strategies": [
-            {"id": "risk_parity", "name": "リスクパリティ (Risk Parity)", "description": "各資産のリスク寄与度を均等にするアプローチ。"},
-            {"id": "gmv", "name": "最小分散ポートフォリオ (GMV)", "description": "ポートフォリオ全体の価格変動（リスク）を最小化する。"},
-            {"id": "msr", "name": "最大シャープレシオ (MSR)", "description": "リスク単位あたりのリターン（効率性）を最大化する。"},
+            {
+                "id": "risk_parity",
+                "name": "リスクパリティ (Risk Parity)",
+                "description": "各資産のボラティリティ逆数比でリスク寄与度を均等化するアプローチ。",
+            },
+            {
+                "id": "hrp",
+                "name": "階層的リスクパリティ (HRP)",
+                "description": "相関クラスタリングにより逆行列を使わず堅牢にリスク分散する現代クオンツ手法。",
+            },
+            {
+                "id": "mdp",
+                "name": "最大分散化ポートフォリオ (MDP)",
+                "description": "資産間の相関の低さを活かし分散効果（Diversification Ratio）を極大化する。",
+            },
+            {
+                "id": "gmv",
+                "name": "最小分散ポートフォリオ (GMV)",
+                "description": "ポートフォリオ全体の価格変動（リスク）を最小化するフロンティアの最左端点。",
+            },
+            {
+                "id": "msr",
+                "name": "最大シャープレシオ (MSR)",
+                "description": "リスク単位あたりのリターン効率を極大化する接線ポートフォリオ。",
+            },
+            {
+                "id": "equal_weight",
+                "name": "均等加重 (1/N)",
+                "description": "全資産に均等配分。推計誤差やモデルの過学習を完全に排除するベンチマーク。",
+            },
         ]
     }
 
@@ -140,8 +174,11 @@ def get_strategies() -> dict:
 def strategy_allocate(payload: StrategyAllocateRequest) -> dict:
     strategy_map = {
         "risk_parity": RiskParityStrategy(),
+        "hrp": HRPStrategy(),
+        "mdp": MDPStrategy(),
         "gmv": GMVStrategy(),
         "msr": MSRStrategy(),
+        "equal_weight": EqualWeightStrategy(),
     }
     strategy = strategy_map.get(payload.strategy_id)
     if not strategy:

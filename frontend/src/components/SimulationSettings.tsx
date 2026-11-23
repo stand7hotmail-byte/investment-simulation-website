@@ -104,12 +104,19 @@ export default function SimulationSettings({ value, onChange, strategies = [] }:
             <span
               style={{
                 display: "block",
-                fontSize: "0.76rem",
+                fontSize: "0.78rem",
                 color: "var(--accent)",
-                marginTop: 4,
+                marginTop: 6,
+                lineHeight: 1.4,
               }}
             >
-              ※「{availableStrategies.find((s) => s.id === value.strategyId)?.name}」で自動最適化した配分でシミュレーションを実行します。
+              <strong>
+                {availableStrategies.find((s) => s.id === value.strategyId)?.name}:
+              </strong>{" "}
+              {
+                (availableStrategies.find((s) => s.id === value.strategyId) as { description?: string })
+                  ?.description ?? "最適化した配分でシミュレーションを実行します。"
+              }
             </span>
           )}
         </label>
