@@ -95,16 +95,28 @@ export default function SimulationSettings({ value, onChange, strategies = [] }:
           </label>
         )}
       </div>
-      <div className="quick-row">
-        <span>積立額クイック:</span>
+      <div className="quick-row" style={{ marginTop: 14 }}>
+        <span style={{ fontWeight: 600 }}>積立額クイック:</span>
         {[0, 30000, 50000, 100000, 200000].map((v) => (
-          <button key={v} onClick={() => set("monthlyContribution", v)}>
-            {v === 0 ? "0" : `${v / 10000}万円`}
+          <button
+            type="button"
+            className="preset-btn"
+            key={v}
+            onClick={() => set("monthlyContribution", v)}
+          >
+            {v === 0 ? "0円" : `${v / 10000}万円`}
           </button>
         ))}
-        <span>期間:</span>
+      </div>
+      <div className="quick-row" style={{ marginTop: 8 }}>
+        <span style={{ fontWeight: 600 }}>積立期間:</span>
         {[10, 20, 30, 40].map((v) => (
-          <button key={v} onClick={() => set("years", v)}>
+          <button
+            type="button"
+            className="preset-btn"
+            key={v}
+            onClick={() => set("years", v)}
+          >
             {v}年
           </button>
         ))}

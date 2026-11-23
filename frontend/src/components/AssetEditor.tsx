@@ -1,6 +1,7 @@
 "use client";
 
 import { PALETTE } from "@/lib/defaults";
+import { getEqualWeights, getStocksOnlyWeights, resetToDefaults } from "@/lib/presets";
 import type { Asset } from "@/lib/types";
 
 interface Props {
@@ -24,23 +25,53 @@ export default function AssetEditor({ assets, onChange }: Props) {
     <section className="card" aria-label="アセット構成">
       <header className="card-head">
         <h2>1. アセット構成</h2>
-        <span className={`badge ${Math.abs(totalWeight - 100) < 0.1 ? "ok" : "warn"}`} aria-live="polite">
+        <span
+          className={`badge ${Math.abs(totalWeight - 100) < 0.1 ? "ok" : "warn"}`}
+          aria-live="polite"
+        >
           重みの合計: {totalWeight.toFixed(1)}%
         </span>
       </header>
       <p className="hint">
-        重みは合計が100%でなくても、構成比に比例して自動正規化されます。
+        配分比率（%）や前提リターン・リスクを調整できます。
       </p>
+
+      <div className="preset-bar">
+        <span style={{ fontSize: "0.8rem", color: "var(--muted)", marginRight: 4 }}>
+          配分プリセット:
+        </span>
+        <button
+          type="button"
+          className="preset-btn"
+          onClick={() => onChange(getEqualWeights(assets))}
+        >
+          均等配分
+        </button>
+        <button
+          type="button"
+          className="preset-btn"
+          onClick={() => onChange(getStocksOnlyWeights(assets))}
+        >
+          株式重視 (100%)
+        </button>
+        <button
+          type="button"
+          className="preset-btn"
+          onClick={() => onChange(resetToDefaults())}
+        >
+          初期値に戻す
+        </button>
+      </div>
+
       <div className="table-scroll">
         <table className="asset-table">
           <thead>
             <tr>
-              <th style={{ width: "26%" }}>アセット</th>
-              <th>重み %</th>
-              <th>期待リターン %</th>
-              <th>リスク（年率σ）%</th>
-              
-              <th style={{ width: 40 }}></th>
+              <th style={{ width: "36%" }}>アセット</th>
+              <th style={{ width: "20%" }}>重み %</th>
+              <th style={{ width: "20%" }}>期待リターン %</th>
+              <th style={{ width: "20%" }}>リスク %</th>
+              <th style={{ width: "4%" }}></th>
             </tr>
           </thead>
           <tbody>
@@ -96,7 +127,7 @@ export default function AssetEditor({ assets, onChange }: Props) {
                     onClick={() =>
                       onChange(assets.filter((_, j) => j !== i))
                     }
-                    aria-label="削除"
+                    aria-label={`${a.name} を削除`}
                   >
                     ×
                   </button>
