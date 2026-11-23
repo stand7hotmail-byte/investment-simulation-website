@@ -109,6 +109,21 @@ body {
   border-color: var(--accent);
 }
 
+@media (max-width: 1023px) {
+  .tab-view-inputs .panel-results,
+  .tab-view-inputs .page-info-section {
+    display: none;
+  }
+  .tab-view-results .panel-inputs,
+  .tab-view-results .page-info-section {
+    display: none;
+  }
+  .tab-view-info .panel-inputs,
+  .tab-view-info .panel-results {
+    display: none;
+  }
+}
+
 /* アコーディオン・詳細設定 */
 .collapsible-card {
   background: var(--card);
