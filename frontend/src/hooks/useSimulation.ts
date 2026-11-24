@@ -43,35 +43,70 @@ export function useSimulation() {
       .catch((err) => console.error("Failed to load strategies", err));
   }, []);
 
-  const run = useCallback(async () => {
-    setBusy(true);
-    setError(null);
-    let currentAssets = assets;
-    if (settings.strategyId) {
+  // 手動でアセットが更新された時のハンドラー
+  // 重み（weight）が変更された場合は、戦略自動最適化を解除して手動モードにする
+  const updateAssets = useCallback((nextAssets: Asset[] | ((prev: Asset[]) => Asset[])) => {
+    setAssets((prev) => {
+      const resolved = typeof nextAssets === "function" ? nextAssets(prev) : nextAssets;
+      const weightChanged = resolved.length !== prev.length || resolved.some((a, i) => Math.abs(a.weight - (prev[i]?.weight ?? 0)) > 1e-4);
+      if (weightChanged && settings.strategyId) {
+        setSettings((s) => ({ ...s, strategyId: undefined }));
+      }
+      return resolved;
+    });
+  }, [settings.strategyId]);
+
+  // 戦略が選択された時、または戦略選択中にリターン/リスクが変わった時に配分を再計算してスライダーに同期
+  const isSyncingStrategyRef = useRef(false);
+  useEffect(() => {
+    if (!settings.strategyId || isSyncingStrategyRef.current) return;
+
+    let cancelled = false;
+    const syncStrategyWeights = async () => {
       try {
+        isSyncingStrategyRef.current = true;
         const res = await api.allocateStrategy({
-          strategy_id: settings.strategyId,
-          assets: currentAssets.map((a) => ({
+          strategy_id: settings.strategyId!,
+          assets: assets.map((a) => ({
             name: a.name,
             weight: a.weight,
             expectedReturn: a.expectedReturn,
             volatility: a.volatility,
           })),
-          correlations: resizeCorrelation(currentAssets, correlationsRef.current),
+          correlations: resizeCorrelation(assets, correlationsRef.current),
           risk_free_rate: DEFAULT_RISK_FREE_RATE,
         });
-        if (res.weights && res.weights.length === assets.length) {
+
+        if (!cancelled && res.weights && res.weights.length === assets.length) {
           const normalized = normalizeStrategyWeights(res.weights);
-          currentAssets = assets.map((a, i) => ({ ...a, weight: normalized[i] }));
+          setAssets((prev) => {
+            // 重みがすでに一致している場合は再レンダリング防止
+            const alreadyMatches = prev.every((a, i) => Math.abs(a.weight - normalized[i]) < 0.1);
+            if (alreadyMatches) return prev;
+            return prev.map((a, i) => ({ ...a, weight: normalized[i] }));
+          });
         }
       } catch (e) {
         console.error("Failed to allocate strategy", e);
+      } finally {
+        isSyncingStrategyRef.current = false;
       }
-    }
-    const basePayload = buildPayload(currentAssets);
+    };
+
+    void syncStrategyWeights();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [settings.strategyId, assets.length, assets.map((a) => `${a.expectedReturn}_${a.volatility}`).join(",")]);
+
+  const run = useCallback(async () => {
+    setBusy(true);
+    setError(null);
+    const basePayload = buildPayload(assets);
     const base = {
       ...basePayload,
-      correlations: resizeCorrelation(currentAssets, correlationsRef.current),
+      correlations: resizeCorrelation(assets, correlationsRef.current),
     };
     const sim = {
       ...base,
@@ -95,5 +130,27 @@ export function useSimulation() {
     }
   }, [assets, correlations, settings]);
 
-  return { assets, setAssets, correlations, setCorrelations, settings, setSettings, strategies, portfolio, projection, monteCarlo, busy, error, run };
+  const resetAll = useCallback(() => {
+    setAssets(DEFAULT_ASSETS);
+    setSettings((s) => ({ ...s, strategyId: undefined }));
+    setCorrelations(makeCorrelation(DEFAULT_ASSETS.length));
+  }, []);
+
+  return {
+    assets,
+    setAssets: updateAssets,
+    rawSetAssets: setAssets,
+    resetAll,
+    correlations,
+    setCorrelations,
+    settings,
+    setSettings,
+    strategies,
+    portfolio,
+    projection,
+    monteCarlo,
+    busy,
+    error,
+    run,
+  };
 }

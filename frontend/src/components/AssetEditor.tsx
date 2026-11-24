@@ -1,17 +1,14 @@
 "use client";
 
 import { PALETTE } from "@/lib/defaults";
-import {
-  getEqualWeights,
-  getStocksOnlyWeights,
-  getRiskParityWeights,
-  resetToDefaults,
-} from "@/lib/presets";
+import { resetToDefaults } from "@/lib/presets";
 import type { Asset } from "@/lib/types";
 
 interface Props {
   assets: Asset[];
   onChange: (assets: Asset[]) => void;
+  onReset?: () => void;
+  activeStrategyName?: string;
 }
 
 const num = (v: string) => {
@@ -21,7 +18,7 @@ const num = (v: string) => {
 
 const round2 = (v: number) => Math.round(v * 100) / 100;
 
-export default function AssetEditor({ assets, onChange }: Props) {
+export default function AssetEditor({ assets, onChange, onReset, activeStrategyName }: Props) {
   const totalWeight = assets.reduce((s, a) => s + a.weight, 0);
   const set = (i: number, patch: Partial<Asset>) =>
     onChange(assets.map((a, j) => (i === j ? { ...a, ...patch } : a)));
@@ -30,51 +27,44 @@ export default function AssetEditor({ assets, onChange }: Props) {
     <section className="card" aria-label="アセット構成">
       <header className="card-head">
         <h2>1. アセット構成</h2>
-        <span
-          className={`badge ${Math.abs(totalWeight - 100) < 0.1 ? "ok" : "warn"}`}
-          aria-live="polite"
-        >
-          重みの合計: {totalWeight.toFixed(1)}%
-        </span>
+        <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+          {activeStrategyName && (
+            <span
+              className="badge"
+              style={{
+                background: "rgba(59, 130, 246, 0.1)",
+                color: "var(--accent)",
+                borderColor: "rgba(59, 130, 246, 0.3)",
+              }}
+            >
+              戦略連動中: {activeStrategyName}
+            </span>
+          )}
+          <span
+            className={`badge ${Math.abs(totalWeight - 100) < 0.1 ? "ok" : "warn"}`}
+            aria-live="polite"
+          >
+            重み合計: {totalWeight.toFixed(1)}%
+          </span>
+          <button
+            type="button"
+            className="preset-btn"
+            onClick={() => {
+              if (onReset) {
+                onReset();
+              } else {
+                onChange(resetToDefaults());
+              }
+            }}
+            title="デフォルトのアセット構成に戻します"
+          >
+            初期値に戻す
+          </button>
+        </div>
       </header>
       <p className="hint">
-        配分比率（%）や前提リターン・リスクを調整できます。
+        配分比率（%）のスライダーを動かすと「手動設定」になります。自動最適化する場合は下の「投資配分戦略」で戦略を選択してください。
       </p>
-
-      <div className="preset-bar">
-        <span style={{ fontSize: "0.8rem", color: "var(--muted)", marginRight: 4 }}>
-          配分プリセット:
-        </span>
-        <button
-          type="button"
-          className="preset-btn"
-          onClick={() => onChange(getEqualWeights(assets))}
-        >
-          均等配分
-        </button>
-        <button
-          type="button"
-          className="preset-btn"
-          onClick={() => onChange(getRiskParityWeights(assets))}
-          title="各資産のリスク（σ）の逆数に比例して配分します"
-        >
-          ⚖️ リスクパリティ
-        </button>
-        <button
-          type="button"
-          className="preset-btn"
-          onClick={() => onChange(getStocksOnlyWeights(assets))}
-        >
-          株式重視 (100%)
-        </button>
-        <button
-          type="button"
-          className="preset-btn"
-          onClick={() => onChange(resetToDefaults())}
-        >
-          初期値に戻す
-        </button>
-      </div>
 
       <div className="table-scroll">
         <table className="asset-table">

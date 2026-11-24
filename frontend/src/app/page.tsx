@@ -16,6 +16,7 @@ export default function Home() {
   const {
     assets,
     setAssets,
+    resetAll,
     correlations,
     setCorrelations,
     settings,
@@ -130,7 +131,16 @@ export default function Home() {
       <div className="layout-split">
         {/* 左カラム: 入力・設定 */}
         <div className="panel-inputs">
-          <AssetEditor assets={assets} onChange={setAssets} />
+          <AssetEditor
+            assets={assets}
+            onChange={setAssets}
+            onReset={resetAll}
+            activeStrategyName={
+              settings.strategyId
+                ? strategies.find((s) => s.id === settings.strategyId)?.name
+                : undefined
+            }
+          />
           <SimulationSettings
             value={settings}
             onChange={setSettings}
