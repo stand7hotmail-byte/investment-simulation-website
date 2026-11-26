@@ -22,7 +22,9 @@ import type {
   ProjectionResponse,
 } from "@/lib/types";
 
-const yenTick = { formatter: (v: number) => formatAxisYen(v) };
+const yenTick = {
+  tickFormatter: (v: number) => formatAxisYen(v),
+};
 
 const yenTip = {
   formatter: (v: unknown) => [`${Math.round(Number(v)).toLocaleString("ja-JP")}円`],
