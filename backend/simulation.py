@@ -108,31 +108,42 @@ def efficient_frontier(stats: dict, count: int) -> list[dict]:
     n = len(mu)
     targets = np.linspace(float(mu.min()), float(mu.max()), count)
     bounds = [(0.0, 1.0)] * n
-    simplex = {"type": "eq", "fun": lambda x: float(np.sum(x)) - 1.0}
+    simplex = {
+        "type": "eq",
+        "fun": lambda x: float(np.sum(x)) - 1.0,
+        "jac": lambda x: np.ones_like(x),
+    }
     out = []
+    x_curr = np.ones(n) / n
     for target in targets:
         constraints = (
             simplex,
-            {"type": "eq", "fun": lambda x, t=target: float(x @ mu) - t},
+            {
+                "type": "eq",
+                "fun": lambda x, t=target: float(x @ mu) - t,
+                "jac": lambda x: mu,
+            },
         )
         res = minimize(
             lambda x: float(x @ cov @ x),
-            x0=np.ones(n) / n,
+            x0=x_curr,
             bounds=bounds,
             constraints=constraints,
             method="SLSQP",
-            options={"maxiter": 300, "ftol": 1e-14},
+            jac=lambda x: 2.0 * (cov @ x),
+            options={"maxiter": 200, "ftol": 1e-9},
         )
-        w = np.clip(res.x, 0.0, 1.0)
-        if w.sum() <= 0:
-            continue
-        w = w / w.sum()
-        out.append(
-            {
-                "expected_return": float(w @ mu),
-                "volatility": float(np.sqrt(max(float(w @ cov @ w), 0.0))),
-            }
-        )
+        if res.success or res.x.sum() > 0:
+            w = np.clip(res.x, 0.0, 1.0)
+            if w.sum() > 0:
+                w = w / w.sum()
+                x_curr = w.copy()
+                out.append(
+                    {
+                        "expected_return": float(w @ mu),
+                        "volatility": float(np.sqrt(max(float(w @ cov @ w), 0.0))),
+                    }
+                )
     return out
 
 
