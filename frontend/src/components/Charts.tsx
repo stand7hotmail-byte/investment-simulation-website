@@ -37,12 +37,12 @@ export function ProjectionChart({ data }: { data: ProjectionResponse }) {
   return (
     <figure className="card chart-figure" aria-label="積立資産推移">
       <ResponsiveContainer width="100%" height={320}>
-      <LineChart data={rows} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
+      <LineChart data={rows} margin={{ top: 12, right: 20, bottom: 8, left: 20 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-        <XAxis dataKey="year" unit="年" />
-        <YAxis {...yenTick} width={64} />
+        <XAxis dataKey="year" unit="年" tick={{ fontSize: 11 }} />
+        <YAxis {...yenTick} width={76} tick={{ fontSize: 11 }} />
         <Tooltip {...yenTip} />
-        <Legend />
+        <Legend wrapperStyle={{ paddingTop: 8 }} />
         <Line
           type="monotone"
           dataKey="balance"
@@ -79,12 +79,12 @@ export function MonteCarloChart({ data }: { data: MonteCarloResponse }) {
   }));
   return (
     <ResponsiveContainer width="100%" height={340}>
-      <LineChart data={rows} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
+      <LineChart data={rows} margin={{ top: 12, right: 20, bottom: 8, left: 20 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-        <XAxis dataKey="year" unit="年" />
-        <YAxis {...yenTick} width={64} />
+        <XAxis dataKey="year" unit="年" tick={{ fontSize: 11 }} />
+        <YAxis {...yenTick} width={76} tick={{ fontSize: 11 }} />
         <Tooltip {...yenTip} />
-        <Legend />
+        <Legend wrapperStyle={{ paddingTop: 8 }} />
         <Line type="monotone" dataKey="p95" name="楽観 95%" stroke="#16a34a" strokeWidth={1} dot={false} />
         <Line type="monotone" dataKey="p75" name="75%" stroke="#4ade80" strokeWidth={1} strokeDasharray="4 3" dot={false} />
         <Line type="monotone" dataKey="p50" name="中央値 50%" stroke="#2563eb" strokeWidth={2.5} dot={false} />
@@ -104,10 +104,10 @@ export function HistogramChart({ data }: { data: MonteCarloResponse }) {
   }));
   return (
     <ResponsiveContainer width="100%" height={260}>
-      <BarChart data={rows} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
+      <BarChart data={rows} margin={{ top: 12, right: 20, bottom: 8, left: 16 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-        <XAxis dataKey="center" unit="万円" />
-        <YAxis unit="回" width={48} />
+        <XAxis dataKey="center" unit="万円" tick={{ fontSize: 11 }} />
+        <YAxis unit="回" width={60} tick={{ fontSize: 11 }} />
         <Tooltip
           formatter={(v) => [`${Number(v)}回`]}
           labelFormatter={(v) => `${Number(v)}万円`}
@@ -130,7 +130,7 @@ export function ScatterChart({ data }: { data: PortfolioResponse }) {
 
   return (
     <ResponsiveContainer width="100%" height={360}>
-      <RechartsScatterChart margin={{ top: 8, right: 16, bottom: 60, left: 0 }}>
+      <RechartsScatterChart margin={{ top: 16, right: 20, bottom: 50, left: 24 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
         <XAxis
           type="number"
@@ -138,6 +138,7 @@ export function ScatterChart({ data }: { data: PortfolioResponse }) {
           name="リスク"
           domain={["dataMin", "dataMax"]}
           tickFormatter={(v: number) => formatPercent(v, 0)}
+          tick={{ fontSize: 11 }}
           label={{ value: "リスク（年率σ）", position: "bottom", offset: 10, fontSize: 12 }}
         />
         <YAxis
@@ -146,8 +147,16 @@ export function ScatterChart({ data }: { data: PortfolioResponse }) {
           name="リターン"
           domain={["dataMin", "dataMax"]}
           tickFormatter={(v: number) => formatPercent(v, 0)}
-          label={{ value: "期待リターン", angle: -90, position: "insideLeft", fontSize: 12 }}
-          width={64}
+          tick={{ fontSize: 11 }}
+          label={{
+            value: "期待リターン",
+            angle: -90,
+            position: "insideLeft",
+            offset: -10,
+            style: { textAnchor: "middle" },
+            fontSize: 12,
+          }}
+          width={72}
         />
         <Tooltip
           formatter={(v) => formatPercent(Number(v), 2)}

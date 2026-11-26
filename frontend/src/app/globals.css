@@ -591,3 +591,17 @@ td:first-child input {
   color: var(--muted);
 }
 
+.chart-figure {
+  overflow-x: visible;
+}
+
+.recharts-wrapper {
+  overflow: visible !important;
+}
+
+.recharts-cartesian-axis-tick text {
+  fill: var(--text);
+  font-family: inherit;
+}
+
+
