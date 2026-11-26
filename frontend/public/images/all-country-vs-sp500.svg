@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" style="max-width: 100%; height: auto;">
+  <defs>
+    <style>
+      .chart-title { font: bold 20px sans-serif; fill: #0f172a; }
+      .chart-subtitle { font: 14px sans-serif; fill: #64748b; }
+      .card { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; rx: 8; }
+      .card-title { font: bold 16px sans-serif; fill: #1e293b; }
+      .label { font: 13px sans-serif; fill: #334155; }
+      .bold-label { font: bold 13px sans-serif; fill: #0f172a; }
+      .us-color { fill: #3b82f6; }
+      .dev-color { fill: #10b981; }
+      .em-color { fill: #f59e0b; }
+      .bar-text { font: bold 12px sans-serif; fill: #ffffff; }
+      .badge-pro { fill: #dcfce7; stroke: #86efac; stroke-width: 1; rx: 4; }
+      .badge-con { fill: #fee2e2; stroke: #fca5a5; stroke-width: 1; rx: 4; }
+      .pro-text { font: 12px sans-serif; fill: #15803d; font-weight: bold; }
+      .con-text { font: 12px sans-serif; fill: #b91c1c; font-weight: bold; }
+    </style>
+  </defs>
+
+  <!-- Title -->
+  <text x="400" y="35" text-anchor="middle" class="chart-title">オルカン（全世界株式） vs S&amp;P500（全米株式）の構造比較</text>
+  <text x="400" y="60" text-anchor="middle" class="chart-subtitle">投資対象国の分散度合いと、リターン・リスク特性の違いを整理</text>
+
+  <!-- Left Card: S&P500 -->
+  <rect x="50" y="90" width="335" height="300" class="card" />
+  <text x="217" y="125" text-anchor="middle" class="card-title">S&amp;P500（米国大型株）</text>
+  <text x="217" y="148" text-anchor="middle" class="label">米国の主要企業500社に100%集中投資</text>
+
+  <!-- Horizontal bar 100% US -->
+  <rect x="80" y="170" width="275" height="35" class="us-color" rx="4" />
+  <text x="217" y="192" text-anchor="middle" class="bar-text">米国株式 100%</text>
+
+  <!-- Characteristics -->
+  <text x="80" y="240" class="bold-label">過去15年の実績:</text>
+  <text x="80" y="260" class="label">ITメガキャップ牽引で極めて高いリターン</text>
+
+  <text x="80" y="295" class="bold-label">リスク要因:</text>
+  <text x="80" y="315" class="label">米国経済・ドル為替への一国集中リスク</text>
+  <text x="80" y="335" class="label">（過去には米国株が10年以上低迷した停滞期も存在）</text>
+
+  <rect x="80" y="350" width="275" height="26" class="badge-pro" />
+  <text x="217" y="367" text-anchor="middle" class="pro-text">強み: 圧倒的な成長力と世界最高峰の資本効率</text>
+
+  <!-- Right Card: All-Country (ACWI) -->
+  <rect x="415" y="90" width="335" height="300" class="card" />
+  <text x="582" y="125" text-anchor="middle" class="card-title">オルカン（MSCI ACWI / 全世界株式）</text>
+  <text x="582" y="148" text-anchor="middle" class="label">世界47カ国・約3,000銘柄に時価総額比で分散</text>
+
+  <!-- Horizontal stacked bar: US 62%, Dev 28%, EM 10% -->
+  <rect x="445" y="170" width="170" height="35" class="us-color" rx="4" />
+  <text x="530" y="192" text-anchor="middle" class="bar-text">米国 62%</text>
+
+  <rect x="618" y="170" width="75" height="35" class="dev-color" rx="4" />
+  <text x="655" y="192" text-anchor="middle" class="bar-text">先進国 28%</text>
+
+  <rect x="696" y="170" width="24" height="35" class="em-color" rx="4" />
+  <text x="708" y="192" text-anchor="middle" class="bar-text" font-size="10">新興 10%</text>
+
+  <!-- Characteristics -->
+  <text x="445" y="240" class="bold-label">過去15年の実績:</text>
+  <text x="445" y="260" class="label">米国株に劣後するも、安定して高水準な成長</text>
+
+  <text x="445" y="295" class="bold-label">自動リバランス機能:</text>
+  <text x="445" y="315" class="label">将来もし米国の覇権が衰退しても、台頭する</text>
+  <text x="445" y="335" class="label">新興国・地域の比率が自動で拡大する</text>
+
+  <rect x="445" y="350" width="275" height="26" class="badge-pro" />
+  <text x="582" y="367" text-anchor="middle" class="pro-text">強み: 30年以上の超長期で「勝者を当てる必要がない」安心感</text>
+
+  <!-- Bottom Comparison Banner -->
+  <rect x="50" y="410" width="700" height="60" class="card" />
+  <text x="400" y="435" text-anchor="middle" class="bold-label">
+    どちらを選ぶべきか？
+  </text>
+  <text x="400" y="455" text-anchor="middle" class="label">
+    「今後も米国の革新力に賭ける」ならS&amp;P500、「どの国が衰退しても生き残る」ならオルカン。
+  </text>
+</svg>

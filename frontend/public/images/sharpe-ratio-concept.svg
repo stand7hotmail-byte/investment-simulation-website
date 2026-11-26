@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" style="max-width: 100%; height: auto;">
+  <defs>
+    <style>
+      .chart-title { font: bold 20px sans-serif; fill: #0f172a; }
+      .chart-subtitle { font: 14px sans-serif; fill: #64748b; }
+      .axis-title { font: bold 14px sans-serif; fill: #1e293b; }
+      .chart-value { font: 12px sans-serif; fill: #475569; }
+      .axis { stroke: #94a3b8; stroke-width: 2; }
+      .grid { stroke: #e2e8f0; stroke-width: 1; stroke-dasharray: 4,4; }
+      .line-fund-b { stroke: #16a34a; stroke-width: 3; }
+      .line-fund-a { stroke: #ef4444; stroke-width: 3; stroke-dasharray: 6,4; }
+      .point-a { fill: #ef4444; }
+      .point-b { fill: #16a34a; }
+      .point-rf { fill: #64748b; }
+      .label-a { font: bold 14px sans-serif; fill: #dc2626; }
+      .label-b { font: bold 14px sans-serif; fill: #16a34a; }
+      .note-box { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1; rx: 6; }
+      .note-text { font: 13px sans-serif; fill: #334155; }
+    </style>
+  </defs>
+
+  <!-- Title -->
+  <text x="400" y="35" text-anchor="middle" class="chart-title">シャープレシオの概念図：直線の傾きが大きいほど「投資効率」が高い</text>
+  <text x="400" y="60" text-anchor="middle" class="chart-subtitle">シャープレシオ ＝ (期待リターン − 無リスク金利) ÷ リスク（標準偏差）</text>
+
+  <!-- Grid & Axes -->
+  <!-- X: 100 to 720 (0% to 25%), Y: 380 to 90 (0% to 10%) -->
+  <!-- Origin (0%, 0%) at (100, 380) -->
+  <line x1="100" y1="380" x2="720" y2="380" class="axis" />
+  <line x1="100" y1="380" x2="100" y2="90" class="axis" />
+
+  <!-- Y Grid -->
+  <line x1="100" y1="350" x2="720" y2="350" class="grid" />
+  <text x="90" y="354" text-anchor="end" class="chart-value">1% (Rf)</text>
+
+  <line x1="100" y1="260" x2="720" y2="260" class="grid" />
+  <text x="90" y="264" text-anchor="end" class="chart-value">4%</text>
+
+  <line x1="100" y1="170" x2="720" y2="170" class="grid" />
+  <text x="90" y="174" text-anchor="end" class="chart-value">7%</text>
+
+  <line x1="100" y1="140" x2="720" y2="140" class="grid" />
+  <text x="90" y="144" text-anchor="end" class="chart-value">8%</text>
+
+  <!-- X Grid -->
+  <line x1="340" y1="380" x2="340" y2="90" class="grid" />
+  <text x="340" y="405" text-anchor="middle" class="chart-value">10%</text>
+
+  <line x1="580" y1="380" x2="580" y2="90" class="grid" />
+  <text x="580" y="405" text-anchor="middle" class="chart-value">20%</text>
+
+  <!-- Axis Titles -->
+  <text x="730" y="385" text-anchor="start" class="axis-title">リスク（標準偏差 σ）→</text>
+  <text x="100" y="75" text-anchor="middle" class="axis-title">↑ 期待リターン（年率）</text>
+
+  <!-- Risk free rate point (0%, 1%) -> (100, 350) -->
+  <circle cx="100" cy="350" r="5" class="point-rf" />
+
+  <!-- Fund B: Vol 10% (x=340), Return 7% (y=170) -->
+  <!-- Line from (100, 350) to (340, 170) -> extended to (500, 50) -->
+  <line x1="100" y1="350" x2="500" y2="50" class="line-fund-b" />
+  <circle cx="340" cy="170" r="7" class="point-b" />
+  <text x="355" y="165" class="label-b">ファンドB（高効率）</text>
+  <text x="355" y="185" class="chart-value">リターン 7.0% / リスク 10.0%</text>
+  <text x="355" y="202" class="chart-value">シャープレシオ ＝ 0.60（傾き急）</text>
+
+  <!-- Fund A: Vol 20% (x=580), Return 8% (y=140) -->
+  <!-- Line from (100, 350) to (580, 140) -> slope = (350-140)/(580-100) = 210/480 -->
+  <line x1="100" y1="350" x2="700" y2="88" class="line-fund-a" />
+  <circle cx="580" cy="140" r="7" class="point-a" />
+  <text x="595" y="135" class="label-a">ファンドA（非効率）</text>
+  <text x="595" y="155" class="chart-value">リターン 8.0% / リスク 20.0%</text>
+  <text x="595" y="172" class="chart-value">シャープレシオ ＝ 0.35（傾き緩）</text>
+
+  <!-- Conclusion Box -->
+  <rect x="140" y="425" width="540" height="55" class="note-box" />
+  <text x="410" y="448" text-anchor="middle" class="note-text">
+    ファンドAはリターンこそ+1%高いものの、背負っているリスクは2倍（20%）。
+  </text>
+  <text x="410" y="468" text-anchor="middle" class="note-text" font-weight="bold">
+    同じリスクなら、ファンドBをレバレッジ運用した方が遥かに高いリターンを得られます。
+  </text>
+</svg>

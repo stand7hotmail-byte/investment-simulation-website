@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" style="max-width: 100%; height: auto;">
+  <defs>
+    <style>
+      .chart-title { font: bold 20px sans-serif; fill: #0f172a; }
+      .chart-subtitle { font: 14px sans-serif; fill: #64748b; }
+      .axis-title { font: bold 13px sans-serif; fill: #1e293b; }
+      .chart-value { font: 12px sans-serif; fill: #475569; }
+      .axis { stroke: #94a3b8; stroke-width: 2; }
+      .grid { stroke: #e2e8f0; stroke-width: 1; stroke-dasharray: 4,4; }
+      .line-stock { stroke: #ef4444; stroke-width: 2.5; fill: none; }
+      .line-gold { stroke: #eab308; stroke-width: 2.5; fill: none; }
+      .line-mixed { stroke: #10b981; stroke-width: 3.5; fill: none; }
+      .label-stock { font: bold 13px sans-serif; fill: #dc2626; }
+      .label-gold { font: bold 13px sans-serif; fill: #ca8a04; }
+      .label-mixed { font: bold 14px sans-serif; fill: #059669; }
+      .card { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; rx: 8; }
+      .card-title { font: bold 14px sans-serif; fill: #0f172a; }
+      .card-text { font: 12px sans-serif; fill: #334155; }
+    </style>
+  </defs>
+
+  <!-- Title -->
+  <text x="400" y="35" text-anchor="middle" class="chart-title">ゴールド（金）を10%組み入れるリスク低減効果</text>
+  <text x="400" y="60" text-anchor="middle" class="chart-subtitle">株式急落局面での「有事の金（無相関・逆相関）」によるクッション作用</text>
+
+  <!-- Left: Crisis Price Movement Chart -->
+  <!-- X: 80 to 480, Y: 100 to 360 -->
+  <line x1="80" y1="360" x2="480" y2="360" class="axis" />
+  <line x1="80" y1="360" x2="80" y2="100" class="axis" />
+
+  <!-- Y levels: +20% (y=150), 0% (y=230), -20% (y=310) -->
+  <line x1="80" y1="150" x2="480" y2="150" class="grid" />
+  <text x="70" y="154" text-anchor="end" class="chart-value">+20%</text>
+
+  <line x1="80" y1="230" x2="480" y2="230" class="axis" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="70" y="234" text-anchor="end" class="chart-value font-bold">基準値 (0%)</text>
+
+  <line x1="80" y1="310" x2="480" y2="310" class="grid" />
+  <text x="70" y="314" text-anchor="end" class="chart-value">-20%</text>
+
+  <!-- X ticks -->
+  <text x="100" y="380" text-anchor="middle" class="chart-value">ショック前</text>
+  <text x="280" y="380" text-anchor="middle" class="chart-value">暴落のピーク（ショック時）</text>
+  <text x="450" y="380" text-anchor="middle" class="chart-value">1年後</text>
+
+  <!-- Stock Line: (100, 230) -> (280, 345, -35%) -> (450, 200, +8%) -->
+  <path d="M 100 230 L 180 250 L 280 345 L 370 270 L 450 200" class="line-stock" stroke-dasharray="4,4" />
+  <circle cx="280" cy="345" r="4" fill="#dc2626" />
+  <text x="290" y="355" class="label-stock">株式単体: -35% 急落</text>
+
+  <!-- Gold Line: (100, 230) -> (280, 160, +18%) -> (450, 175, +14%) -->
+  <path d="M 100 230 L 180 205 L 280 160 L 370 170 L 450 175" class="line-gold" stroke-dasharray="4,4" />
+  <circle cx="280" cy="160" r="4" fill="#ca8a04" />
+  <text x="290" y="150" class="label-gold">ゴールド単体: +18% 逆行高</text>
+
+  <!-- 90% Stock + 10% Gold Line: (100, 230) -> (280, 310, -29%) -> (450, 195) -->
+  <path d="M 100 230 L 180 240 L 280 310 L 370 255 L 450 195" class="line-mixed" />
+  <circle cx="280" cy="310" r="6" fill="#059669" />
+  <text x="295" y="305" class="label-mixed">株式90% + 金10%: 下落を緩和</text>
+
+  <!-- Right side: Role Explanation Cards -->
+  <rect x="510" y="100" width="250" height="120" class="card" />
+  <text x="525" y="128" class="card-title">① 株式との相関がほぼゼロ</text>
+  <text x="525" y="152" class="card-text">株高時は株が主役。株安や金融危機</text>
+  <text x="525" y="172" class="card-text">の局面では安全逃避資金が金へ流入し、</text>
+  <text x="525" y="192" class="card-text">資産全体の急落に急ブレーキをかける。</text>
+
+  <rect x="510" y="240" width="250" height="120" class="card" />
+  <text x="525" y="268" class="card-title">② 法定通貨に対するインフレ防御</text>
+  <text x="525" y="292" class="card-text">中央銀行が通貨を発行しすぎたインフレ</text>
+  <text x="525" y="312" class="card-text">期でも、金は発行量を増やせないため、</text>
+  <text x="525" y="332" class="card-text">実質的な購買力を数百年間維持している。</text>
+
+  <!-- Bottom Summary Note -->
+  <rect x="80" y="410" width="680" height="55" class="card" />
+  <text x="420" y="433" text-anchor="middle" class="card-title">
+    「金は配当を生まないから不要」は本当か？
+  </text>
+  <text x="420" y="453" text-anchor="middle" class="card-text">
+    金自体は利息を生まなくても、ポートフォリオに5〜10%加えることで最大ドローダウンを削減し、継続率を高める保険になります。
+  </text>
+</svg>

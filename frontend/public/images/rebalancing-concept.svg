@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" style="max-width: 100%; height: auto;">
+  <defs>
+    <style>
+      .chart-title { font: bold 20px sans-serif; fill: #0f172a; }
+      .chart-subtitle { font: 14px sans-serif; fill: #64748b; }
+      .step-title { font: bold 16px sans-serif; fill: #1e293b; }
+      .label { font: 13px sans-serif; fill: #334155; }
+      .pct-label { font: bold 14px sans-serif; fill: #ffffff; }
+      .action-label { font: bold 14px sans-serif; fill: #0284c7; }
+      .arrow { stroke: #0284c7; stroke-width: 3; fill: none; marker-end: url(#arrowhead); }
+      .stock-box { fill: #ef4444; }
+      .bond-box { fill: #3b82f6; }
+      .card-bg { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; rx: 8; }
+      .warning-text { font: 12px sans-serif; fill: #dc2626; font-weight: bold; }
+      .success-text { font: 12px sans-serif; fill: #16a34a; font-weight: bold; }
+    </style>
+    <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#0284c7" />
+    </marker>
+  </defs>
+
+  <!-- Title -->
+  <text x="400" y="38" text-anchor="middle" class="chart-title">ポートフォリオのリバランス（再配分）の仕組み</text>
+  <text x="400" y="65" text-anchor="middle" class="chart-subtitle">株高で崩れた比率を元の目標に戻し、「高値売り・安値買い」を自動実行する</text>
+
+  <!-- Step 1: Initial -->
+  <rect x="50" y="100" width="200" height="320" class="card-bg" />
+  <text x="150" y="130" text-anchor="middle" class="step-title">① 当初の目標配分</text>
+  <text x="150" y="155" text-anchor="middle" class="label">リスク中立（株式50:債券50）</text>
+
+  <!-- Step 1 Stack Bar: 100px wide, 180px tall (Stock 90px, Bond 90px) -->
+  <rect x="100" y="180" width="100" height="90" class="stock-box" rx="4" />
+  <text x="150" y="230" text-anchor="middle" class="pct-label">株式 50%</text>
+
+  <rect x="100" y="270" width="100" height="90" class="bond-box" rx="4" />
+  <text x="150" y="320" text-anchor="middle" class="pct-label">債券 50%</text>
+  <text x="150" y="390" text-anchor="middle" class="label">資産総額: 1,000万円</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="260" y1="260" x2="300" y2="260" class="arrow" />
+  <text x="280" y="245" text-anchor="middle" class="action-label">株価上昇</text>
+
+  <!-- Step 2: Unbalanced -->
+  <rect x="310" y="100" width="200" height="320" class="card-bg" />
+  <text x="410" y="130" text-anchor="middle" class="step-title">② 1年放置した状態</text>
+  <text x="410" y="155" text-anchor="middle" class="warning-text">※リスク過剰（株式が70%に膨張）</text>
+
+  <!-- Step 2 Stack Bar: Stock 130px, Bond 55px (total 185px) -->
+  <rect x="360" y="180" width="100" height="130" class="stock-box" rx="4" />
+  <text x="410" y="250" text-anchor="middle" class="pct-label">株式 70%</text>
+
+  <rect x="360" y="310" width="100" height="55" class="bond-box" rx="4" />
+  <text x="410" y="342" text-anchor="middle" class="pct-label">債券 30%</text>
+  <text x="410" y="390" text-anchor="middle" class="label">資産総額: 1,200万円</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="520" y1="260" x2="560" y2="260" class="arrow" />
+  <text x="540" y="245" text-anchor="middle" class="action-label">リバランス</text>
+
+  <!-- Step 3: Rebalanced -->
+  <rect x="570" y="100" width="200" height="320" class="card-bg" />
+  <text x="670" y="130" text-anchor="middle" class="step-title">③ リバランス後</text>
+  <text x="670" y="155" text-anchor="middle" class="success-text">株を一部売却し、割安な債券を買増</text>
+
+  <!-- Step 3 Stack Bar: Stock 95px, Bond 95px -->
+  <rect x="620" y="180" width="100" height="95" class="stock-box" rx="4" />
+  <text x="670" y="232" text-anchor="middle" class="pct-label">株式 50%</text>
+
+  <rect x="620" y="275" width="100" height="95" class="bond-box" rx="4" />
+  <text x="670" y="327" text-anchor="middle" class="pct-label">債券 50%</text>
+  <text x="670" y="390" text-anchor="middle" class="label">利益確定 ＆ リスク低減完了</text>
+
+  <!-- Legend -->
+  <rect x="280" y="445" width="20" height="20" class="stock-box" rx="3" />
+  <text x="310" y="460" class="label">株式（高リスク・高リターン）</text>
+  <rect x="470" y="445" width="20" height="20" class="bond-box" rx="3" />
+  <text x="500" y="460" class="label">債券（低リスク・安全資産）</text>
+</svg>

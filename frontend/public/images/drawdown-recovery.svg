@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" style="max-width: 100%; height: auto;">
+  <defs>
+    <style>
+      .chart-title { font: bold 20px sans-serif; fill: #0f172a; }
+      .chart-subtitle { font: 14px sans-serif; fill: #64748b; }
+      .axis-title { font: bold 13px sans-serif; fill: #1e293b; }
+      .chart-value { font: 12px sans-serif; fill: #475569; }
+      .axis { stroke: #94a3b8; stroke-width: 2; }
+      .grid { stroke: #e2e8f0; stroke-width: 1; stroke-dasharray: 4,4; }
+      .line-price { stroke: #0284c7; stroke-width: 3; fill: none; }
+      .line-peak { stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 5,5; }
+      .area-dd { fill: #ef4444; opacity: 0.18; }
+      .arrow-dd { stroke: #dc2626; stroke-width: 2.5; fill: none; marker-end: url(#arrow-red); }
+      .arrow-rec { stroke: #16a34a; stroke-width: 2.5; fill: none; marker-end: url(#arrow-green); }
+      .text-dd { font: bold 15px sans-serif; fill: #dc2626; }
+      .text-rec { font: bold 15px sans-serif; fill: #16a34a; }
+      .box { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; rx: 6; }
+      .box-title { font: bold 13px sans-serif; fill: #1e293b; }
+    </style>
+    <marker id="arrow-red" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#dc2626" />
+    </marker>
+    <marker id="arrow-green" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#16a34a" />
+    </marker>
+  </defs>
+
+  <!-- Title -->
+  <text x="400" y="35" text-anchor="middle" class="chart-title">最大ドローダウン（下落幅）と回復に必要なリターン</text>
+  <text x="400" y="60" text-anchor="middle" class="chart-subtitle">高値（ピーク）からの下落深度と、元の水準へ戻るまでの「回復の非対称性」</text>
+
+  <!-- Main Chart Grid -->
+  <!-- X: 80 to 520, Y: 100 to 360 -->
+  <line x1="80" y1="360" x2="520" y2="360" class="axis" />
+  <line x1="80" y1="360" x2="80" y2="100" class="axis" />
+
+  <!-- Y ticks: 100% (y=130), 75% (y=190), 50% (y=250), 25% (y=310) -->
+  <line x1="80" y1="130" x2="520" y2="130" class="line-peak" />
+  <text x="70" y="134" text-anchor="end" class="chart-value">100% (直近最高値)</text>
+
+  <line x1="80" y1="190" x2="520" y2="190" class="grid" />
+  <text x="70" y="194" text-anchor="end" class="chart-value">75%</text>
+
+  <line x1="80" y1="250" x2="520" y2="250" class="grid" />
+  <text x="70" y="254" text-anchor="end" class="chart-value">50% (底値)</text>
+
+  <!-- X ticks -->
+  <text x="140" y="380" text-anchor="middle" class="chart-value">ピーク</text>
+  <text x="260" y="380" text-anchor="middle" class="chart-value">暴落の底（トラフ）</text>
+  <text x="470" y="380" text-anchor="middle" class="chart-value">全値戻し（元本回復）</text>
+
+  <!-- Underwater Area (from peak line down to price curve) -->
+  <path d="M 140 130 L 200 180 L 260 250 L 330 220 L 400 170 L 470 130 Z" class="area-dd" />
+
+  <!-- Price curve -->
+  <path d="M 90 150 L 140 130 L 190 170 L 260 250 L 330 220 L 400 170 L 470 130 L 510 110" class="line-price" />
+
+  <!-- Peak circle -->
+  <circle cx="140" cy="130" r="5" fill="#0284c7" />
+
+  <!-- Trough circle -->
+  <circle cx="260" cy="250" r="5" fill="#dc2626" />
+
+  <!-- Recovery circle -->
+  <circle cx="470" cy="130" r="5" fill="#16a34a" />
+
+  <!-- Drop annotation -->
+  <line x1="160" y1="135" x2="250" y2="240" class="arrow-dd" />
+  <text x="235" y="180" class="text-dd">-50% 下落</text>
+
+  <!-- Rise annotation -->
+  <line x1="275" y1="245" x2="455" y2="140" class="arrow-rec" />
+  <text x="390" y="225" class="text-rec">+100% の上昇が必要！</text>
+
+  <!-- Duration labels -->
+  <text x="200" y="340" text-anchor="middle" class="chart-value">下落期間</text>
+  <text x="365" y="340" text-anchor="middle" class="chart-value">回復期間（下落より長期化しやすい）</text>
+
+  <!-- Right side Infographic Card: Asymmetry Table -->
+  <rect x="545" y="100" width="225" height="270" class="box" />
+  <text x="657" y="128" text-anchor="middle" class="box-title">下落率と回復必要率の罠</text>
+  <line x1="560" y1="140" x2="755" y2="140" stroke="#cbd5e1" stroke-width="1" />
+
+  <!-- Table Rows -->
+  <text x="565" y="165" class="chart-value">下落率</text>
+  <text x="745" y="165" text-anchor="end" class="chart-value">回復に必要な上昇率</text>
+
+  <text x="565" y="195" class="chart-value">-10%</text>
+  <text x="745" y="195" text-anchor="end" class="chart-value font-bold">+11.1%</text>
+
+  <text x="565" y="225" class="chart-value">-20%</text>
+  <text x="745" y="225" text-anchor="end" class="chart-value font-bold">+25.0%</text>
+
+  <text x="565" y="255" class="chart-value">-30%</text>
+  <text x="745" y="255" text-anchor="end" class="chart-value font-bold">+42.9%</text>
+
+  <text x="565" y="285" class="chart-value">-50%（リーマン級）</text>
+  <text x="745" y="285" text-anchor="end" class="text-dd font-bold">+100.0%</text>
+
+  <text x="565" y="315" class="chart-value">-75%（ナスダック崩壊）</text>
+  <text x="745" y="315" text-anchor="end" class="text-dd font-bold">+300.0%</text>
+
+  <text x="657" y="352" text-anchor="middle" class="chart-value" font-size="11">深すぎる下落は致命傷になる</text>
+
+  <!-- Footer explanation -->
+  <rect x="80" y="410" width="690" height="55" class="box" />
+  <text x="425" y="433" text-anchor="middle" class="chart-value" font-size="13">
+    最大ドローダウン（Max Drawdown）を小さく抑えることこそが、
+  </text>
+  <text x="425" y="453" text-anchor="middle" class="chart-value" font-size="13" font-weight="bold">
+    暴落時の「狼狽売り」を防ぎ、長期複利の果実を確実に手に入れる鍵となります。
+  </text>
+</svg>
