@@ -100,14 +100,17 @@ export function SimulationResults({
             <div className="stat">
               <div className="label">最終資産</div>
               <div className="value accent">{formatYen(projection.final_balance)}</div>
+              <div className="sub">{Math.round(projection.final_balance).toLocaleString("ja-JP")}円</div>
             </div>
             <div className="stat">
               <div className="label">元本合計</div>
               <div className="value">{formatYen(projection.total_invested)}</div>
+              <div className="sub">{Math.round(projection.total_invested).toLocaleString("ja-JP")}円</div>
             </div>
             <div className="stat">
               <div className="label">運用益</div>
               <div className="value">{formatYen(projection.final_balance - projection.total_invested)}</div>
+              <div className="sub">{Math.round(projection.final_balance - projection.total_invested).toLocaleString("ja-JP")}円</div>
             </div>
             <div className="stat">
               <div className="label">利益率</div>
@@ -137,14 +140,17 @@ export function SimulationResults({
             <div className="stat">
               <div className="label">中央値（50%）</div>
               <div className="value accent">{formatYen(monteCarlo.terminal.median)}</div>
+              <div className="sub">{Math.round(monteCarlo.terminal.median).toLocaleString("ja-JP")}円</div>
             </div>
             <div className="stat">
               <div className="label">悲観シナリオ（5%）</div>
               <div className="value">{formatYen(monteCarlo.terminal.p5)}</div>
+              <div className="sub">{Math.round(monteCarlo.terminal.p5).toLocaleString("ja-JP")}円</div>
             </div>
             <div className="stat">
               <div className="label">楽観シナリオ（95%）</div>
               <div className="value">{formatYen(monteCarlo.terminal.p95)}</div>
+              <div className="sub">{Math.round(monteCarlo.terminal.p95).toLocaleString("ja-JP")}円</div>
             </div>
             <div className="stat">
               <div className="label">元本割れ確率</div>

@@ -106,11 +106,21 @@ export function HistogramChart({ data }: { data: MonteCarloResponse }) {
     <ResponsiveContainer width="100%" height={260}>
       <BarChart data={rows} margin={{ top: 12, right: 20, bottom: 8, left: 16 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-        <XAxis dataKey="center" unit="万円" tick={{ fontSize: 11 }} />
-        <YAxis unit="回" width={60} tick={{ fontSize: 11 }} />
+        <XAxis
+          dataKey="center"
+          unit="万円"
+          tick={{ fontSize: 11 }}
+          tickFormatter={(v: number) => v.toLocaleString("ja-JP")}
+        />
+        <YAxis
+          unit="回"
+          width={60}
+          tick={{ fontSize: 11 }}
+          tickFormatter={(v: number) => v.toLocaleString("ja-JP")}
+        />
         <Tooltip
-          formatter={(v) => [`${Number(v)}回`]}
-          labelFormatter={(v) => `${Number(v)}万円`}
+          formatter={(v) => [`${Number(v).toLocaleString("ja-JP")}回`]}
+          labelFormatter={(v) => `${Number(v).toLocaleString("ja-JP")}万円`}
         />
         <ReferenceLine
           x={Math.round(data.terminal.total_invested / 1e4)}

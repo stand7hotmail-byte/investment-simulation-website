@@ -1,6 +1,8 @@
 "use client";
 
 import { DEFAULT_STRATEGIES } from "@/lib/defaults";
+import { formatYen } from "@/lib/format";
+import { CommaNumberInput } from "@/components/CommaNumberInput";
 
 export interface SimSettings {
   initialInvestment: number;
@@ -35,27 +37,31 @@ export default function SimulationSettings({ value, onChange, strategies = [] }:
       </header>
       <div className="field-grid">
         <label>
-          <span>初期投資額（円）</span>
-          <input
-            type="number"
+          <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <span>初期投資額（円）</span>
+            <span style={{ fontSize: "0.78rem", color: "var(--muted)" }}>
+              {formatYen(value.initialInvestment)}
+            </span>
+          </div>
+          <CommaNumberInput
             min={0}
-            step={100000}
             value={value.initialInvestment}
-            onChange={(e) =>
-              set("initialInvestment", Math.max(0, num(e.target.value)))
-            }
+            onChange={(val) => set("initialInvestment", val)}
+            ariaLabel="初期投資額"
           />
         </label>
         <label>
-          <span>毎月の積立額（円）</span>
-          <input
-            type="number"
+          <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <span>毎月の積立額（円）</span>
+            <span style={{ fontSize: "0.78rem", color: "var(--muted)" }}>
+              {formatYen(value.monthlyContribution)}
+            </span>
+          </div>
+          <CommaNumberInput
             min={0}
-            step={10000}
             value={value.monthlyContribution}
-            onChange={(e) =>
-              set("monthlyContribution", Math.max(0, num(e.target.value)))
-            }
+            onChange={(val) => set("monthlyContribution", val)}
+            ariaLabel="毎月の積立額"
           />
         </label>
         <label>
@@ -72,15 +78,12 @@ export default function SimulationSettings({ value, onChange, strategies = [] }:
         </label>
         <label>
           <span>モンテカルロ回数</span>
-          <input
-            type="number"
+          <CommaNumberInput
             min={100}
             max={20000}
-            step={500}
             value={value.simulations}
-            onChange={(e) =>
-              set("simulations", Math.min(20000, Math.max(100, num(e.target.value, 2000))))
-            }
+            onChange={(val) => set("simulations", val)}
+            ariaLabel="モンテカルロ試行回数"
           />
         </label>
         <label style={{ gridColumn: "1 / -1" }}>
