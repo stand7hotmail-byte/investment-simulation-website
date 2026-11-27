@@ -50,10 +50,10 @@ export function FutureSimulationChart({
           <Legend wrapperStyle={{ paddingTop: 8 }} />
           <Line type="monotone" dataKey="p95" name="楽観 95%" stroke="#16a34a" strokeWidth={1} dot={false} />
           <Line type="monotone" dataKey="p75" name="75%" stroke="#4ade80" strokeWidth={1} strokeDasharray="4 3" dot={false} />
-          <Line type="monotone" dataKey="p50" name="中央値 50%" stroke="#2563eb" strokeWidth={2.5} dot={false} />
+          <Line type="monotone" dataKey="p50" name="中央値 50%" stroke="#7c3aed" strokeWidth={2.5} strokeDasharray="6 4" dot={false} />
           <Line type="monotone" dataKey="p25" name="25%" stroke="#86efac" strokeWidth={1} strokeDasharray="4 3" dot={false} />
           <Line type="monotone" dataKey="p5" name="悲観 5%" stroke="#dc2626" strokeWidth={1} dot={false} />
-          <Line type="monotone" dataKey="balance" name="資産残高" stroke="#2563eb" strokeWidth={2.5} dot={false} />
+          <Line type="monotone" dataKey="balance" name="理論残高（期待リターン想定）" stroke="#2563eb" strokeWidth={3} dot={false} />
           <Line type="monotone" dataKey="invested" name="元本" stroke="#94a3b8" strokeWidth={2} strokeDasharray="5 4" dot={false} />
         </LineChart>
       </ResponsiveContainer>

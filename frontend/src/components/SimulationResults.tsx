@@ -93,12 +93,12 @@ export function SimulationResults({
             <span className="badge">{simulations.toLocaleString()}回試行</span>
           </header>
           <p className="hint">
-            期待リターン {formatPercent(portfolio.expected_return, 2)} の理論残高と、市場ボラティリティを考慮した確率帯（5%〜95%パーセンタイル）を1枚に表示します。
+            期待リターン {formatPercent(portfolio.expected_return, 2)} が毎年実現した場合の理論残高（青実線）と、市場ボラティリティを考慮した確率帯（5%〜95%パーセンタイル）を1枚に表示します。実際の結果は変動します。
           </p>
           <FutureSimulationChart projection={projection} monteCarlo={monteCarlo} />
           <div className="stat-grid" style={{ marginTop: 16 }}>
             <div className="stat">
-              <div className="label">最終資産（確定）</div>
+              <div className="label">最終資産（理論値・期待リターン想定）</div>
               <div className="value accent">{formatYen(projection.final_balance)}</div>
               <div className="sub">{Math.round(projection.final_balance).toLocaleString("ja-JP")}円</div>
             </div>
