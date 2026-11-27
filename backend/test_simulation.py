@@ -1,6 +1,6 @@
 import time
 import numpy as np
-from simulation import efficient_frontier
+from simulation import efficient_frontier, monte_carlo, project
 
 def test_efficient_frontier_correctness_and_speed():
     n = 14
@@ -23,6 +23,28 @@ def test_efficient_frontier_correctness_and_speed():
     # 高速化目標: 14資産25点で 50ms 未満 (最適化前は約70~400ms以上かかり失敗する)
     assert elapsed < 0.05, f"計算が遅すぎます: {elapsed*1000:.2f}ms >= 50ms"
 
+def test_monte_carlo_zero_vol_matches_projection():
+    """ボラティリティ0のモンテカルロは確定シナリオと一致しなければならない。"""
+    er, years = 0.08, 30
+    init, mc = 10000.0, 50000.0
+    proj = project(expected_return=er, years=years, initial_investment=init, monthly_contribution=mc)
+    res = monte_carlo(
+        expected_return=er,
+        volatility=0.0,
+        years=years,
+        initial_investment=init,
+        monthly_contribution=mc,
+        simulations=500,
+        seed=1,
+    )
+    det = proj["final_balance"]
+    got = res["terminal"]["median"]
+    # 全シミュレーションが同一値になるはず（ボラ0）
+    assert abs(res["terminal"]["p5"] - res["terminal"]["p95"]) < 1.0, "ボラ0なのにばらつきがある"
+    assert abs(got - det) / det < 1e-6, f"ボラ0のMC({got})が確定({det})と不一致"
+
+
 if __name__ == "__main__":
     test_efficient_frontier_correctness_and_speed()
+    test_monte_carlo_zero_vol_matches_projection()
     print("ALL TESTS PASSED")

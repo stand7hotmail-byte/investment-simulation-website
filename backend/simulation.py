@@ -203,9 +203,11 @@ def monte_carlo(
         size = min(chunk, simulations - done)
         shocks = rng.standard_normal((size, months))
         growth = np.cumprod(1.0 + drift + sigma_monthly * shocks, axis=1)
-        prev = np.concatenate([np.ones((size, 1)), growth[:, :-1]], axis=1)
-        balance = initial_investment * growth + monthly_contribution * np.cumsum(
-            growth / prev, axis=1
+        # 各月の積立額は「その月以降の成長率」で複利運用される:
+        # balance_t = initial * G_t + monthly * sum_{k=1..t} G_t / G_k
+        #           = initial * G_t + monthly * G_t * cumsum(1 / G_k)
+        balance = initial_investment * growth + monthly_contribution * growth * np.cumsum(
+            1.0 / growth, axis=1
         )
         yearly[done : done + size, 1:] = balance[:, MONTHS_PER_YEAR - 1 :: MONTHS_PER_YEAR]
         done += size
