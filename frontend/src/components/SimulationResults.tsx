@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ScatterChart, ProjectionChart, MonteCarloChart, HistogramChart } from "@/components/Charts";
+import { ScatterChart, FutureSimulationChart, HistogramChart } from "@/components/Charts";
 import { formatPercent, formatYen } from "@/lib/format";
 import type { PortfolioResponse, ProjectionResponse, MonteCarloResponse } from "@/lib/types";
 
@@ -87,18 +87,18 @@ export function SimulationResults({
       </div>
 
       {showProjection && (
-        <section className="card" aria-label="積立資産推移（確定シナリオ）">
+        <section className="card" aria-label="将来資産シミュレーション">
           <header className="card-head">
-            <h2>積立資産推移（確定シナリオ）</h2>
-            <span className="badge">{years}年後: {formatYen(projection.final_balance)}</span>
+            <h2>将来資産シミュレーション</h2>
+            <span className="badge">{simulations.toLocaleString()}回試行</span>
           </header>
           <p className="hint">
-            期待リターン {formatPercent(portfolio.expected_return, 2)} が毎年実現された場合の理論上の推移です。
+            期待リターン {formatPercent(portfolio.expected_return, 2)} の理論残高と、市場ボラティリティを考慮した確率帯（5%〜95%パーセンタイル）を1枚に表示します。
           </p>
-          <ProjectionChart data={projection} />
+          <FutureSimulationChart projection={projection} monteCarlo={monteCarlo} />
           <div className="stat-grid" style={{ marginTop: 16 }}>
             <div className="stat">
-              <div className="label">最終資産</div>
+              <div className="label">最終資産（確定）</div>
               <div className="value accent">{formatYen(projection.final_balance)}</div>
               <div className="sub">{Math.round(projection.final_balance).toLocaleString("ja-JP")}円</div>
             </div>
@@ -108,57 +108,23 @@ export function SimulationResults({
               <div className="sub">{Math.round(projection.total_invested).toLocaleString("ja-JP")}円</div>
             </div>
             <div className="stat">
-              <div className="label">運用益</div>
-              <div className="value">{formatYen(projection.final_balance - projection.total_invested)}</div>
-              <div className="sub">{Math.round(projection.final_balance - projection.total_invested).toLocaleString("ja-JP")}円</div>
-            </div>
-            <div className="stat">
-              <div className="label">利益率</div>
-              <div className="value">
-                {formatPercent(
-                  (projection.final_balance - projection.total_invested) /
-                    Math.max(1, projection.total_invested),
-                  1
-                )}
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {showProjection && (
-        <section className="card" aria-label="モンテカルロ・シミュレーション">
-          <header className="card-head">
-            <h2>モンテカルロ・シミュレーション（確率推移）</h2>
-            <span className="badge">{simulations.toLocaleString()}回試行</span>
-          </header>
-          <p className="hint">
-            市場ボラティリティを考慮し、将来起こりうる推移の幅（5%〜95%パーセンタイル）を予測します。
-          </p>
-          <MonteCarloChart data={monteCarlo} />
-          <div className="stat-grid" style={{ margin: "18px 0" }}>
-            <div className="stat">
               <div className="label">中央値（50%）</div>
-              <div className="value accent">{formatYen(monteCarlo.terminal.median)}</div>
+              <div className="value">{formatYen(monteCarlo.terminal.median)}</div>
               <div className="sub">{Math.round(monteCarlo.terminal.median).toLocaleString("ja-JP")}円</div>
             </div>
             <div className="stat">
-              <div className="label">悲観シナリオ（5%）</div>
+              <div className="label">悲観（5%）</div>
               <div className="value">{formatYen(monteCarlo.terminal.p5)}</div>
               <div className="sub">{Math.round(monteCarlo.terminal.p5).toLocaleString("ja-JP")}円</div>
             </div>
             <div className="stat">
-              <div className="label">楽観シナリオ（95%）</div>
+              <div className="label">楽観（95%）</div>
               <div className="value">{formatYen(monteCarlo.terminal.p95)}</div>
               <div className="sub">{Math.round(monteCarlo.terminal.p95).toLocaleString("ja-JP")}円</div>
             </div>
             <div className="stat">
               <div className="label">元本割れ確率</div>
               <div className="value">{(monteCarlo.terminal.prob_loss * 100).toFixed(1)}%</div>
-            </div>
-            <div className="stat">
-              <div className="label">元本2倍確率</div>
-              <div className="value">{(monteCarlo.terminal.prob_double * 100).toFixed(1)}%</div>
             </div>
           </div>
         </section>

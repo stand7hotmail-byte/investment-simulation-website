@@ -16,6 +16,7 @@ import {
   YAxis,
 } from "recharts";
 import { formatAxisYen, formatPercent } from "@/lib/format";
+import { buildCombinedRows } from "@/lib/chartData";
 import type {
   MonteCarloResponse,
   PortfolioResponse,
@@ -30,70 +31,34 @@ const yenTip = {
   formatter: (v: unknown) => [`${Math.round(Number(v)).toLocaleString("ja-JP")}円`],
 };
 
-export function ProjectionChart({ data }: { data: ProjectionResponse }) {
-  const rows = data.years.map((year, i) => ({
-    year: year,
-    balance: data.balance[i],
-    invested: data.invested[i],
-  }));
+export function FutureSimulationChart({
+  projection,
+  monteCarlo,
+}: {
+  projection: ProjectionResponse;
+  monteCarlo: MonteCarloResponse;
+}) {
+  const rows = buildCombinedRows(projection, monteCarlo);
   return (
-    <figure className="card chart-figure" aria-label="積立資産推移">
-      <ResponsiveContainer width="100%" height={320}>
-      <LineChart data={rows} margin={{ top: 12, right: 20, bottom: 8, left: 20 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-        <XAxis dataKey="year" unit="年" tick={{ fontSize: 11 }} />
-        <YAxis {...yenTick} width={76} tick={{ fontSize: 11 }} />
-        <Tooltip {...yenTip} />
-        <Legend wrapperStyle={{ paddingTop: 8 }} />
-        <Line
-          type="monotone"
-          dataKey="balance"
-          name="資産残高"
-          stroke="#2563eb"
-          strokeWidth={2.5}
-          dot={false}
-        />
-        <Line
-          type="monotone"
-          dataKey="invested"
-          name="元本"
-          stroke="#94a3b8"
-          strokeWidth={2}
-          strokeDasharray="5 4"
-          dot={false}
-        />
-      </LineChart>
-    </ResponsiveContainer>
-    <figcaption>期待リターン実現時の理論残高（元本比較含む）</figcaption>
+    <figure className="card chart-figure" aria-label="将来資産シミュレーション">
+      <ResponsiveContainer width="100%" height={340}>
+        <LineChart data={rows} margin={{ top: 12, right: 20, bottom: 8, left: 20 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+          <XAxis dataKey="year" unit="年" tick={{ fontSize: 11 }} />
+          <YAxis {...yenTick} width={76} tick={{ fontSize: 11 }} />
+          <Tooltip {...yenTip} />
+          <Legend wrapperStyle={{ paddingTop: 8 }} />
+          <Line type="monotone" dataKey="p95" name="楽観 95%" stroke="#16a34a" strokeWidth={1} dot={false} />
+          <Line type="monotone" dataKey="p75" name="75%" stroke="#4ade80" strokeWidth={1} strokeDasharray="4 3" dot={false} />
+          <Line type="monotone" dataKey="p50" name="中央値 50%" stroke="#2563eb" strokeWidth={2.5} dot={false} />
+          <Line type="monotone" dataKey="p25" name="25%" stroke="#86efac" strokeWidth={1} strokeDasharray="4 3" dot={false} />
+          <Line type="monotone" dataKey="p5" name="悲観 5%" stroke="#dc2626" strokeWidth={1} dot={false} />
+          <Line type="monotone" dataKey="balance" name="資産残高" stroke="#2563eb" strokeWidth={2.5} dot={false} />
+          <Line type="monotone" dataKey="invested" name="元本" stroke="#94a3b8" strokeWidth={2} strokeDasharray="5 4" dot={false} />
+        </LineChart>
+      </ResponsiveContainer>
+      <figcaption>期待リターン実現時の理論残高（元本比較含む）とモンテカルロの確率帯（5%〜95%）</figcaption>
     </figure>
-  );
-}
-
-export function MonteCarloChart({ data }: { data: MonteCarloResponse }) {
-  const rows = data.years.map((year, i) => ({
-    year: year,
-    p5: data.bands.p5[i],
-    p25: data.bands.p25[i],
-    p50: data.bands.p50[i],
-    p75: data.bands.p75[i],
-    p95: data.bands.p95[i],
-    mean: data.mean[i],
-  }));
-  return (
-    <ResponsiveContainer width="100%" height={340}>
-      <LineChart data={rows} margin={{ top: 12, right: 20, bottom: 8, left: 20 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-        <XAxis dataKey="year" unit="年" tick={{ fontSize: 11 }} />
-        <YAxis {...yenTick} width={76} tick={{ fontSize: 11 }} />
-        <Tooltip {...yenTip} />
-        <Legend wrapperStyle={{ paddingTop: 8 }} />
-        <Line type="monotone" dataKey="p95" name="楽観 95%" stroke="#16a34a" strokeWidth={1} dot={false} />
-        <Line type="monotone" dataKey="p75" name="75%" stroke="#4ade80" strokeWidth={1} strokeDasharray="4 3" dot={false} />
-        <Line type="monotone" dataKey="p50" name="中央値 50%" stroke="#2563eb" strokeWidth={2.5} dot={false} />
-        <Line type="monotone" dataKey="p25" name="25%" stroke="#86efac" strokeWidth={1} strokeDasharray="4 3" dot={false} />
-        <Line type="monotone" dataKey="p5" name="悲観 5%" stroke="#dc2626" strokeWidth={1} dot={false} />
-      </LineChart>
-    </ResponsiveContainer>
   );
 }
 
