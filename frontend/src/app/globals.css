@@ -315,6 +315,33 @@ input:focus-visible {
 td:first-child input {
   border: none;
   font-weight: 600;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+.asset-table th,
+.asset-table td {
+  padding: 6px 4px;
+}
+
+.asset-table td input[type="number"] {
+  min-width: 0;
+  padding: 6px 4px;
+  min-height: 34px;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+}
+.asset-table input[type="number"]::-webkit-outer-spin-button,
+.asset-table input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.asset-table .icon-btn {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
 }
 
 .icon-btn {

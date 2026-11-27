@@ -70,60 +70,72 @@ export default function AssetEditor({ assets, onChange, onReset, activeStrategyN
         <table className="asset-table">
           <thead>
             <tr>
-              <th style={{ width: "36%" }}>アセット</th>
-              <th style={{ width: "20%" }}>重み %</th>
-              <th style={{ width: "20%" }}>期待リターン %</th>
-              <th style={{ width: "20%" }}>リスク %</th>
-              <th style={{ width: "4%" }}></th>
+              <th style={{ width: "30%" }}>アセット</th>
+              <th style={{ width: "20%", textAlign: "center" }}>重み %</th>
+              <th style={{ width: "20%", textAlign: "center" }}>リターン %</th>
+              <th style={{ width: "20%", textAlign: "center" }}>リスク %</th>
+              <th style={{ width: "10%", textAlign: "center" }}></th>
             </tr>
           </thead>
           <tbody>
             {assets.map((a, i) => (
               <tr key={i}>
                 <td>
-                  <span
-                    className="dot"
-                    style={{ background: PALETTE[i % PALETTE.length] }}
-                  />
-                  <input
-                    value={a.name}
-                    onChange={(e) => set(i, { name: e.target.value })}
-                    aria-label="アセット名"
-                  />
+                  <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                    <span
+                      className="dot"
+                      style={{ background: PALETTE[i % PALETTE.length], flexShrink: 0 }}
+                    />
+                    <input
+                      value={a.name}
+                      onChange={(e) => set(i, { name: e.target.value })}
+                      aria-label="アセット名"
+                    />
+                  </div>
                 </td>
                 <td>
-                  <input
-                    type="number"
-                    value={a.weight}
-                    min={0}
-                    step={1}
-                    onChange={(e) => set(i, { weight: num(e.target.value) })}
-                    aria-label="重み"
-                  />
+                  <div style={{ position: "relative" }}>
+                    <input
+                      type="number"
+                      value={a.weight}
+                      min={0}
+                      max={100}
+                      step={1}
+                      onChange={(e) => set(i, { weight: num(e.target.value) })}
+                      aria-label="重み"
+                      style={{ paddingLeft: 6, paddingRight: 4, textAlign: "center", fontSize: "0.88rem" }}
+                    />
+                  </div>
                 </td>
                 <td>
                   <input
                     type="number"
                     value={round2(a.expectedReturn * 100)}
+                    min={-50}
+                    max={100}
                     step={0.1}
                     onChange={(e) =>
                       set(i, { expectedReturn: num(e.target.value) / 100 })
                     }
                     aria-label="期待リターン"
+                    style={{ paddingLeft: 6, paddingRight: 4, textAlign: "center", fontSize: "0.88rem" }}
                   />
                 </td>
                 <td>
                   <input
                     type="number"
                     value={round2(a.volatility * 100)}
+                    min={0}
+                    max={200}
                     step={0.1}
                     onChange={(e) =>
                       set(i, { volatility: num(e.target.value) / 100 })
                     }
                     aria-label="リスク"
+                    style={{ paddingLeft: 6, paddingRight: 4, textAlign: "center", fontSize: "0.88rem" }}
                   />
                 </td>
-                <td>
+                <td style={{ textAlign: "center" }}>
                   <button
                     className="icon-btn"
                     disabled={assets.length <= 2}
