@@ -198,4 +198,3 @@ class HRPStrategy(Strategy):
         except Exception:
             inv_vol = 1.0 / np.maximum(sigma, 1e-10)
             return inv_vol / np.sum(inv_vol)
-

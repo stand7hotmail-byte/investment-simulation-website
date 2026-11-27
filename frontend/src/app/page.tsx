@@ -33,16 +33,6 @@ export default function Home() {
   const [mobileTab, setMobileTab] = useState<MobileTab>("inputs");
 
   useEffect(() => {
-    const o = console.error;
-    console.error = function (...args: unknown[]) {
-      try {
-        (window as unknown as Record<string, unknown>).__lastConsoleErr = String(args);
-      } catch (e) {}
-      return o.apply(console, args);
-    };
-  }, []);
-
-  useEffect(() => {
     void run();
   }, [run]);
 

@@ -1,6 +1,6 @@
 import { fetchDaily, fetchETFData, fetchRiskFree } from "./market-data/fetch-market-data.mjs";
 import { buildMarketData } from "./market-data/build-market-data.mjs";
-import { validateMarketData } from "./market-data/errors.mjs";
+import { validateMarketData } from "./market-data/validate.mjs";
 
 export async function main() {
   //統合: fetch -> compute -> build -> validate -> write

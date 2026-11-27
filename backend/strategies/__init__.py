@@ -1,4 +1,4 @@
-from strategies_py.strategies import (
+from strategies.strategies import (
     RiskParityStrategy,
     GMVStrategy,
     MSRStrategy,

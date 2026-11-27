@@ -11,7 +11,7 @@ from models import (
     ProjectionResponse,
     StrategyAllocateRequest,
 )
-from strategies_py.strategies import (
+from strategies import (
     RiskParityStrategy,
     GMVStrategy,
     MSRStrategy,
@@ -46,16 +46,6 @@ def _stats(payload, risk_free_rate: float = 0.0) -> dict:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     stats["_mu"] = [a.expected_return for a in payload.assets]
     return stats
-
-@app.get("/api/debug-log") 
-def debug_log() -> dict:
-    import os
-    lines = []
-    for p in ['/tmp/api_error.log', '/tmp/api_debug.log']:
-        if os.path.exists(p):
-            with open(p) as f:
-                lines.extend(f.read().splitlines()[-10:])
-    return {"logs": lines[-20:]}
 
 @app.get("/api/health") 
 def health() -> dict:

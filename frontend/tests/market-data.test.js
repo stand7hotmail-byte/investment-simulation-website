@@ -1,5 +1,5 @@
 import { describe, test, expect } from "vitest";
-import { validateMarketData } from "../scripts/lib/validate.mjs";
+import { validateMarketData } from "../scripts/market-data/validate.mjs";
 
 describe("Market Data Validation", () => {
   test("valid structure", () => {
