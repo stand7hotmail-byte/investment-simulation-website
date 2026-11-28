@@ -17,4 +17,15 @@ describe("normalizeStrategyWeights", () => {
 
     expect(result).toEqual([15, 25, 35, 25]);
   });
+
+  test("rounds to one decimal place and sums to exactly 100", () => {
+    const raw = [0.3333, 0.3333, 0.3334];
+    const result = normalizeStrategyWeights(raw);
+
+    // 小数第2位以下が残らない
+    result.forEach((w) => {
+      expect(Math.abs(w * 10 - Math.round(w * 10))).toBeLessThan(1e-9);
+    });
+    expect(result.reduce((a, b) => a + b, 0)).toBeCloseTo(100, 5);
+  });
 });

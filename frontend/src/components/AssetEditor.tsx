@@ -17,6 +17,8 @@ const num = (v: string) => {
 };
 
 const round2 = (v: number) => Math.round(v * 100) / 100;
+const round1 = (v: number) => Math.round(v * 10) / 10;
+const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
 export default function AssetEditor({ assets, onChange, onReset, activeStrategyName }: Props) {
   const totalWeight = assets.reduce((s, a) => s + a.weight, 0);
@@ -100,8 +102,10 @@ export default function AssetEditor({ assets, onChange, onReset, activeStrategyN
                       value={a.weight}
                       min={0}
                       max={100}
-                      step={1}
-                      onChange={(e) => set(i, { weight: num(e.target.value) })}
+                      step={0.1}
+                      onChange={(e) =>
+                        set(i, { weight: round1(clamp(num(e.target.value), 0, 100)) })
+                      }
                       aria-label="重み"
                       style={{ paddingLeft: 6, paddingRight: 4, textAlign: "center", fontSize: "0.88rem" }}
                     />
@@ -115,7 +119,9 @@ export default function AssetEditor({ assets, onChange, onReset, activeStrategyN
                     max={100}
                     step={0.1}
                     onChange={(e) =>
-                      set(i, { expectedReturn: num(e.target.value) / 100 })
+                      set(i, {
+                        expectedReturn: clamp(num(e.target.value), -50, 100) / 100,
+                      })
                     }
                     aria-label="期待リターン"
                     style={{ paddingLeft: 6, paddingRight: 4, textAlign: "center", fontSize: "0.88rem" }}
@@ -129,7 +135,9 @@ export default function AssetEditor({ assets, onChange, onReset, activeStrategyN
                     max={200}
                     step={0.1}
                     onChange={(e) =>
-                      set(i, { volatility: num(e.target.value) / 100 })
+                      set(i, {
+                        volatility: clamp(num(e.target.value), 0, 200) / 100,
+                      })
                     }
                     aria-label="リスク"
                     style={{ paddingLeft: 6, paddingRight: 4, textAlign: "center", fontSize: "0.88rem" }}

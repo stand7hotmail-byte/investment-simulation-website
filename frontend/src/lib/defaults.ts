@@ -162,7 +162,19 @@ export function buildPayload(
 }
 
 export function normalizeStrategyWeights(weights: number[]): number[] {
+  if (weights.length === 0) return [];
   const sum = weights.reduce((acc, w) => acc + w, 0);
-  const factor = sum <= 1.05 ? 100 : 1;
-  return weights.map((w) => w * factor);
+  if (sum <= 0) return weights.map(() => 0);
+  const factor = sum <= 1.05 ? 100 / sum : 1;
+  // 小数第1位に丸め、丸め誤差は最大の重みで吸収して合計をちょうど100%にする
+  const rounded = weights.map((w) => Math.round(w * factor * 10) / 10);
+  const diff = Math.round((100 - rounded.reduce((a, b) => a + b, 0)) * 10) / 10;
+  if (diff !== 0) {
+    let maxIdx = 0;
+    rounded.forEach((w, i) => {
+      if (w > rounded[maxIdx]) maxIdx = i;
+    });
+    rounded[maxIdx] = Math.round((rounded[maxIdx] + diff) * 10) / 10;
+  }
+  return rounded;
 }
