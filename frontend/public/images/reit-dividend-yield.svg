@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" style="max-width: 100%; height: auto;">
+  <defs>
+    <style>
+      .chart-title { font: bold 20px sans-serif; fill: #0f172a; }
+      .chart-subtitle { font: 14px sans-serif; fill: #64748b; }
+      .axis-title { font: bold 13px sans-serif; fill: #1e293b; }
+      .chart-value { font: 12px sans-serif; fill: #475569; }
+      .axis { stroke: #94a3b8; stroke-width: 2; }
+      .grid { stroke: #e2e8f0; stroke-width: 1; }
+      .bar-reit { fill: #d97706; }
+      .bar-spy { fill: #3b82f6; }
+      .bar-label { font: bold 14px sans-serif; fill: #0f172a; }
+      .bar-val { font: 12px sans-serif; fill: #ffffff; }
+      .card { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; rx: 8; }
+      .card-title { font: bold 14px sans-serif; fill: #1e293b; }
+      .card-text { font: 12px sans-serif; fill: #334155; }
+      .pro-text { font: 12px sans-serif; fill: #15803d; font-weight: bold; }
+      .con-text { font: 12px sans-serif; fill: #b91c1c; font-weight: bold; }
+    </style>
+  </defs>
+
+  <!-- Title -->
+  <text x="400" y="35" text-anchor="middle" class="chart-title">REIT（不動産投資信託）の二面性：高配当の魅力と株価下落の罠</text>
+  <text x="400" y="60" text-anchor="middle" class="chart-subtitle">配当利回りは高いが、株式と高相関。暴落時には「配当分以上に値下がり」する</text>
+
+  <!-- Left: Dividend Yield Bar Chart -->
+  <!-- X: 80 to 400, Y: 100 to 360. Max 6% -> 240px tall (40px per 1%) -->
+  <line x1="80" y1="360" x2="400" y2="360" class="axis" />
+  <line x1="80" y1="360" x2="80" y2="100" class="axis" />
+
+  <line x1="80" y1="280" x2="400" y2="280" class="grid" />
+  <text x="70" y="284" text-anchor="end" class="chart-value">5%</text>
+  <line x1="80" y1="200" x2="400" y2="200" class="grid" />
+  <text x="70" y="204" text-anchor="end" class="chart-value">2.5%</text>
+  <text x="70" y="364" text-anchor="end" class="chart-value">0%</text>
+
+  <!-- VNQI 5.1% -> 204px -->
+  <rect x="100" y="156" width="70" height="204" class="bar-reit" rx="4" />
+  <text x="135" y="148" text-anchor="middle" class="bar-label">途上国REIT</text>
+  <text x="135" y="280" text-anchor="middle" class="bar-val" font-size="14">5.1%</text>
+
+  <!-- VNQ 3.8% -> 152px -->
+  <rect x="195" y="208" width="70" height="152" class="bar-reit" rx="4" />
+  <text x="230" y="200" text-anchor="middle" class="bar-label">先進国REIT</text>
+  <text x="230" y="290" text-anchor="middle" class="bar-val" font-size="14">3.8%</text>
+
+  <!-- SPY 0.99% -> 40px -->
+  <rect x="290" y="320" width="70" height="40" class="bar-spy" rx="4" />
+  <text x="325" y="312" text-anchor="middle" class="bar-label">米国株</text>
+  <text x="325" y="345" text-anchor="middle" class="bar-val" font-size="12">0.99%</text>
+
+  <text x="240" y="390" text-anchor="middle" class="axis-title">配当利回りの比較（REITは株の3〜5倍）</text>
+
+  <!-- Right: Pros & Cons Cards -->
+  <rect x="430" y="100" width="330" height="125" class="card" />
+  <text x="445" y="128" class="card-title">◎ メリット：安定インカム</text>
+  <text x="445" y="152" class="card-text">オフィス・商業施設・住宅などの賃料収入を</text>
+  <text x="445" y="172" class="card-text">源流に、年3〜5%の高い配当を継続的に分配。</text>
+  <text x="445" y="200" class="pro-text">インフレ期は賃料上昇で配当が増えやすい</text>
+
+  <rect x="430" y="245" width="330" height="125" class="card" />
+  <text x="445" y="273" class="card-title">△ デメリット：株式との高相関</text>
+  <text x="445" y="297" class="card-text">REITは実物資産だが、取引は株式市場で行われ</text>
+  <text x="445" y="317" class="card-text">ます。暴落時には株式とほぼ同時に急落します。</text>
+  <text x="445" y="345" class="con-text">配当4%でも株価が-30%下がれば元本は大損</text>
+
+  <!-- Footer note -->
+  <rect x="80" y="415" width="680" height="55" class="card" />
+  <text x="420" y="438" text-anchor="middle" class="chart-value" font-size="13">
+    REITは「債券の安定感」と「株式の値動き」を併せ持つハイブリッド資産。
+  </text>
+  <text x="420" y="458" text-anchor="middle" class="chart-value" font-size="13" font-weight="bold">
+    ポートフォリオ比率は5〜10%を目安に、株式の暴落リスクを理解した上で組み入れるのが鉄則。
+  </text>
+</svg>
