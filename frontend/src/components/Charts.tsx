@@ -1,5 +1,6 @@
 "use client";
 
+import { memo, useMemo } from "react";
 import {
   Bar,
   BarChart,
@@ -31,14 +32,14 @@ const yenTip = {
   formatter: (v: unknown) => [`${Math.round(Number(v)).toLocaleString("ja-JP")}円`],
 };
 
-export function FutureSimulationChart({
+export const FutureSimulationChart = memo(function FutureSimulationChart({
   projection,
   monteCarlo,
 }: {
   projection: ProjectionResponse;
   monteCarlo: MonteCarloResponse;
 }) {
-  const rows = buildCombinedRows(projection, monteCarlo);
+  const rows = useMemo(() => buildCombinedRows(projection, monteCarlo), [projection, monteCarlo]);
   return (
     <figure className="card chart-figure" aria-label="将来資産シミュレーション">
       <ResponsiveContainer width="100%" height={340}>
@@ -61,15 +62,17 @@ export function FutureSimulationChart({
       </figcaption>
     </figure>
   );
-}
+});
 
-export function HistogramChart({ data }: { data: MonteCarloResponse }) {
-  const counts = data.histogram.counts;
-  const edges = data.histogram.edges;
-  const rows = counts.map((c, i) => ({
-    center: Math.round(((edges[i] + edges[i + 1]) / 2) / 1e4),
-    count: c,
-  }));
+export const HistogramChart = memo(function HistogramChart({ data }: { data: MonteCarloResponse }) {
+  const rows = useMemo(() => {
+    const counts = data.histogram.counts;
+    const edges = data.histogram.edges;
+    return counts.map((c, i) => ({
+      center: Math.round(((edges[i] + edges[i + 1]) / 2) / 1e4),
+      count: c,
+    }));
+  }, [data]);
   return (
     <ResponsiveContainer width="100%" height={260}>
       <BarChart data={rows} margin={{ top: 12, right: 20, bottom: 8, left: 16 }} accessibilityLayer>
@@ -100,11 +103,21 @@ export function HistogramChart({ data }: { data: MonteCarloResponse }) {
       </BarChart>
     </ResponsiveContainer>
   );
-}
+});
 
-export function ScatterChart({ data }: { data: PortfolioResponse }) {
-  const frontierData = (data.frontier || []).map((p) => ({ vol: p.volatility, ret: p.expected_return }));
-  const scatterData = (data.scatter || []).map((p) => ({ vol: p.volatility, ret: p.expected_return }));
+export const ScatterChart = memo(function ScatterChart({ data }: { data: PortfolioResponse }) {
+  const frontierData = useMemo(
+    () => (data.frontier || []).map((p) => ({ vol: p.volatility, ret: p.expected_return })),
+    [data.frontier]
+  );
+  const scatterData = useMemo(
+    () => (data.scatter || []).map((p) => ({ vol: p.volatility, ret: p.expected_return })),
+    [data.scatter]
+  );
+  const currentData = useMemo(
+    () => [{ vol: data.volatility, ret: data.expected_return }],
+    [data.volatility, data.expected_return]
+  );
 
   return (
     <ResponsiveContainer width="100%" height={360}>
@@ -154,7 +167,7 @@ export function ScatterChart({ data }: { data: PortfolioResponse }) {
         />
         <Scatter
           name="現在の構成"
-          data={[{ vol: data.volatility, ret: data.expected_return }]}
+          data={currentData}
           fill="#b45309"
         />
         <ReferenceLine
@@ -171,4 +184,4 @@ export function ScatterChart({ data }: { data: PortfolioResponse }) {
       </RechartsScatterChart>
     </ResponsiveContainer>
   );
-}
+});

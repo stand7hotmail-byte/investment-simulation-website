@@ -1,8 +1,9 @@
+import { memo } from "react";
 import { formatPercent, formatYen } from "@/lib/format";
 import type { PortfolioResponse } from "@/lib/types";
 import { MARKET } from "@/lib/defaults";
 
-export function PortfolioSummary({ data }: { data: PortfolioResponse }) {
+export const PortfolioSummary = memo(function PortfolioSummary({ data }: { data: PortfolioResponse }) {
   return (
     <section className="card" aria-label="ポートフォリオの性質">
       <header className="card-head">
@@ -64,4 +65,4 @@ export function PortfolioSummary({ data }: { data: PortfolioResponse }) {
       </details>
     </section>
   );
-}
+});
