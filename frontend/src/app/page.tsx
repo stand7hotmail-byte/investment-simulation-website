@@ -9,8 +9,10 @@ import { PortfolioSummary } from "@/components/PortfolioSummary";
 import { SimulationResults } from "@/components/SimulationResults";
 import { MARKET, DEFAULT_ASSETS, MARKET_TICKER_KEYS } from "@/lib/defaults";
 import { useSimulation } from "@/hooks/useSimulation";
+import { handleTabKeyDown } from "@/lib/tabs";
 
 type MobileTab = "inputs" | "results" | "info";
+const MOBILE_TABS: MobileTab[] = ["inputs", "results", "info"];
 
 export default function Home() {
   const {
@@ -91,27 +93,39 @@ export default function Home() {
         <button
           type="button"
           role="tab"
+          id="tab-inputs"
           aria-selected={mobileTab === "inputs"}
+          aria-controls="panel-inputs"
+          tabIndex={mobileTab === "inputs" ? 0 : -1}
           className={`mobile-tab-btn ${mobileTab === "inputs" ? "active" : ""}`}
           onClick={() => setMobileTab("inputs")}
+          onKeyDown={(e) => handleTabKeyDown(e, MOBILE_TABS, mobileTab, setMobileTab)}
         >
           ⚙️ 設定・配分
         </button>
         <button
           type="button"
           role="tab"
+          id="tab-results"
           aria-selected={mobileTab === "results"}
+          aria-controls="panel-results"
+          tabIndex={mobileTab === "results" ? 0 : -1}
           className={`mobile-tab-btn ${mobileTab === "results" ? "active" : ""}`}
           onClick={() => setMobileTab("results")}
+          onKeyDown={(e) => handleTabKeyDown(e, MOBILE_TABS, mobileTab, setMobileTab)}
         >
           📊 分析・結果 {portfolio ? "✓" : ""}
         </button>
         <button
           type="button"
           role="tab"
+          id="tab-info"
           aria-selected={mobileTab === "info"}
+          aria-controls="panel-info"
+          tabIndex={mobileTab === "info" ? 0 : -1}
           className={`mobile-tab-btn ${mobileTab === "info" ? "active" : ""}`}
           onClick={() => setMobileTab("info")}
+          onKeyDown={(e) => handleTabKeyDown(e, MOBILE_TABS, mobileTab, setMobileTab)}
         >
           ℹ️ 出典・免責
         </button>
@@ -120,7 +134,12 @@ export default function Home() {
       {/* PC: 2カラム並列 / モバイル: タブによる切り替え */}
       <div className="layout-split">
         {/* 左カラム: 入力・設定 */}
-        <div className="panel-inputs">
+        <div
+          className="panel-inputs"
+          role="tabpanel"
+          id="panel-inputs"
+          aria-labelledby="tab-inputs"
+        >
           <AssetEditor
             assets={assets}
             onChange={setAssets}
@@ -159,7 +178,12 @@ export default function Home() {
         </div>
 
         {/* 右カラム: 結果・チャート */}
-        <div className="panel-results">
+        <div
+          className="panel-results"
+          role="tabpanel"
+          id="panel-results"
+          aria-labelledby="tab-results"
+        >
           {busy && !portfolio && <div className="loading">計算しています…</div>}
 
           {portfolio && projection && monteCarlo && (
@@ -178,7 +202,12 @@ export default function Home() {
       </div>
 
       {/* 出典・免責事項セクション */}
-      <div className="page-info-section">
+      <div
+        className="page-info-section"
+        role="tabpanel"
+        id="panel-info"
+        aria-labelledby="tab-info"
+      >
         <div className="disclaimer">
           本サイトは教育目的のシミュレーションです。将来の運用成果を保証するものではありません。
           実際の投資は価格変動・為替・税制・信託報酬等により本試算と異なる可能性があります。

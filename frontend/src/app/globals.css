@@ -304,6 +304,24 @@ input:focus-visible {
   border-color: var(--accent);
 }
 
+select {
+  width: 100%;
+  padding: 8px 10px;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.9rem;
+  background: #fff;
+}
+
+select:focus,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+  border-color: var(--accent);
+}
+
 .dot {
   display: inline-block;
   width: 10px;
@@ -423,7 +441,7 @@ td:first-child input {
   text-align: center;
 }
 .corr-fixed {
-  color: #cbd5e1;
+  color: #475569;
   font-weight: 600;
 }
 
@@ -575,6 +593,46 @@ td:first-child input {
   }
   .card {
     padding: 14px;
+  }
+}
+
+/* モバイル: iOSのフォーカス時ズームを防ぐため入力は16px、タッチ領域は44px */
+@media (max-width: 1023px) {
+  input[type="number"],
+  input[type="text"],
+  td input,
+  select,
+  .asset-table td input[type="number"] {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .icon-btn,
+  .asset-table .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .preset-btn,
+  .add-btn,
+  .preset-row button,
+  .quick-row button {
+    min-height: 44px;
+  }
+  .mobile-tab-btn:focus-visible,
+  .preset-btn:focus-visible,
+  .icon-btn:focus-visible,
+  .add-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
 

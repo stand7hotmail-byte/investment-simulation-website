@@ -107,7 +107,7 @@ export default function AssetEditor({ assets, onChange, onReset, activeStrategyN
                         set(i, { weight: round1(clamp(num(e.target.value), 0, 100)) })
                       }
                       aria-label="重み"
-                      style={{ paddingLeft: 6, paddingRight: 4, textAlign: "center", fontSize: "0.88rem" }}
+                      style={{ paddingLeft: 6, paddingRight: 4, textAlign: "center" }}
                     />
                   </div>
                 </td>
@@ -124,7 +124,7 @@ export default function AssetEditor({ assets, onChange, onReset, activeStrategyN
                       })
                     }
                     aria-label="期待リターン"
-                    style={{ paddingLeft: 6, paddingRight: 4, textAlign: "center", fontSize: "0.88rem" }}
+                    style={{ paddingLeft: 6, paddingRight: 4, textAlign: "center" }}
                   />
                 </td>
                 <td>
@@ -140,7 +140,7 @@ export default function AssetEditor({ assets, onChange, onReset, activeStrategyN
                       })
                     }
                     aria-label="リスク"
-                    style={{ paddingLeft: 6, paddingRight: 4, textAlign: "center", fontSize: "0.88rem" }}
+                    style={{ paddingLeft: 6, paddingRight: 4, textAlign: "center" }}
                   />
                 </td>
                 <td style={{ textAlign: "center" }}>

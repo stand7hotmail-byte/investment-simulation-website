@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ScatterChart, FutureSimulationChart, HistogramChart } from "@/components/Charts";
 import { formatPercent, formatYen } from "@/lib/format";
+import { handleTabKeyDown } from "@/lib/tabs";
 import type { PortfolioResponse, ProjectionResponse, MonteCarloResponse } from "@/lib/types";
 
 interface SimulationResultsProps {
@@ -14,6 +15,7 @@ interface SimulationResultsProps {
 }
 
 type ResultTab = "all" | "projection" | "frontier" | "distribution";
+const RESULT_TABS: ResultTab[] = ["all", "projection", "frontier", "distribution"];
 
 export function SimulationResults({
   portfolio,
@@ -47,44 +49,62 @@ export function SimulationResults({
         <button
           type="button"
           role="tab"
+          id="tab-all"
           aria-selected={activeTab === "all"}
+          aria-controls="result-panel"
+          tabIndex={activeTab === "all" ? 0 : -1}
           className={`preset-btn ${activeTab === "all" ? "active-tab" : ""}`}
           style={activeTab === "all" ? { background: "var(--accent)", color: "#fff", borderColor: "var(--accent)" } : {}}
           onClick={() => setActiveTab("all")}
+          onKeyDown={(e) => handleTabKeyDown(e, RESULT_TABS, activeTab, setActiveTab)}
         >
           すべて表示
         </button>
         <button
           type="button"
           role="tab"
+          id="tab-projection"
           aria-selected={activeTab === "projection"}
+          aria-controls="result-panel"
+          tabIndex={activeTab === "projection" ? 0 : -1}
           className={`preset-btn ${activeTab === "projection" ? "active-tab" : ""}`}
           style={activeTab === "projection" ? { background: "var(--accent)", color: "#fff", borderColor: "var(--accent)" } : {}}
           onClick={() => setActiveTab("projection")}
+          onKeyDown={(e) => handleTabKeyDown(e, RESULT_TABS, activeTab, setActiveTab)}
         >
           📈 積立推移・モンテカルロ
         </button>
         <button
           type="button"
           role="tab"
+          id="tab-frontier"
           aria-selected={activeTab === "frontier"}
+          aria-controls="result-panel"
+          tabIndex={activeTab === "frontier" ? 0 : -1}
           className={`preset-btn ${activeTab === "frontier" ? "active-tab" : ""}`}
           style={activeTab === "frontier" ? { background: "var(--accent)", color: "#fff", borderColor: "var(--accent)" } : {}}
           onClick={() => setActiveTab("frontier")}
+          onKeyDown={(e) => handleTabKeyDown(e, RESULT_TABS, activeTab, setActiveTab)}
         >
           🎯 リスク・リターン散布図
         </button>
         <button
           type="button"
           role="tab"
+          id="tab-distribution"
           aria-selected={activeTab === "distribution"}
+          aria-controls="result-panel"
+          tabIndex={activeTab === "distribution" ? 0 : -1}
           className={`preset-btn ${activeTab === "distribution" ? "active-tab" : ""}`}
           style={activeTab === "distribution" ? { background: "var(--accent)", color: "#fff", borderColor: "var(--accent)" } : {}}
           onClick={() => setActiveTab("distribution")}
+          onKeyDown={(e) => handleTabKeyDown(e, RESULT_TABS, activeTab, setActiveTab)}
         >
           📊 最終資産分布
         </button>
       </div>
+
+      <div role="tabpanel" id="result-panel" aria-labelledby={`tab-${activeTab}`}>
 
       {showProjection && (
         <section className="card" aria-label="将来資産シミュレーション">
@@ -153,6 +173,7 @@ export function SimulationResults({
           <ScatterChart data={portfolio} />
         </section>
       )}
+      </div>
     </div>
   );
 }
