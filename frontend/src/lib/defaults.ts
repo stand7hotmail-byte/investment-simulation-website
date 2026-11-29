@@ -27,6 +27,12 @@ interface MarketData {
     expenseRatio?: number;
     yield?: number;
     totalAssets?: number;
+    beta?: number;
+    r_1y?: number;
+    r_3y?: number;
+    r_5y?: number;
+    r_10y?: number;
+    maxDrawdown?: number;
   }[];
   correlation: number[][];
   riskFreeRate: number;
