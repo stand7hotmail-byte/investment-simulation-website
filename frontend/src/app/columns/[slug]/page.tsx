@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllColumns, getColumnBySlug } from "@/lib/columns";
+import ColumnAssetChart from "@/components/ColumnAssetChart";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -62,6 +63,8 @@ export default async function ColumnDetailPage({ params }: Props) {
             </p>
           )}
         </header>
+
+        {slug === "reit-in-portfolio" && <ColumnAssetChart />}
 
         <div
           className="prose"
