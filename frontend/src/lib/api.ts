@@ -2,9 +2,15 @@ import { Asset, PortfolioRequest, ProjectionRequest, MonteCarloRequest, Strategy
 
 const BASE = process.env.NEXT_PUBLIC_API_URL || "";
 
+/**
+ * Render の無料枠はスリープ後にコールドスタート（最大約60秒）が発生するため、
+ * タイムアウトは起動待ち分を吸収できる 90 秒に設定する。
+ */
+export const REQUEST_TIMEOUT_MS = 90_000;
+
 async function post<T>(path: string, body: unknown): Promise<T> {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 30000);
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
     const res = await fetch(`${BASE}${path}`, {
       method: "POST",
@@ -21,7 +27,7 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   } catch (e) {
     clearTimeout(timeoutId);
     if (e instanceof Error && e.name === 'AbortError') {
-      throw new Error(`API ${path} timed out after 30s`);
+      throw new Error(`API ${path} timed out after ${REQUEST_TIMEOUT_MS / 1000}s`);
     }
     throw e;
   }
@@ -29,7 +35,7 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 
 async function get<T>(path: string): Promise<T> {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 30000);
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
     const res = await fetch(`${BASE}${path}`, { signal: controller.signal });
     clearTimeout(timeoutId);
@@ -41,7 +47,7 @@ async function get<T>(path: string): Promise<T> {
   } catch (e) {
     clearTimeout(timeoutId);
     if (e instanceof Error && e.name === 'AbortError') {
-      throw new Error(`API ${path} timed out after 30s`);
+      throw new Error(`API ${path} timed out after ${REQUEST_TIMEOUT_MS / 1000}s`);
     }
     throw e;
   }
