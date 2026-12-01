@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Analytics } from "@vercel/analytics/react";
+import { ADSENSE_CLIENT_ID } from "@/lib/adsense";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,6 +17,12 @@ export default function RootLayout({
     <html lang="ja">
       <body>
         {children}
+        <Script
+          id="adsense"
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`}
+          strategy="afterInteractive"
+          crossOrigin="anonymous"
+        />
         <Analytics />
       </body>
     </html>

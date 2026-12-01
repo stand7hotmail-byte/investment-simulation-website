@@ -2,6 +2,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllColumns, getColumnBySlug } from "@/lib/columns";
+import ColumnChart, { type ColumnChartVariant } from "@/components/ColumnChart";
+
+// slug → データ連動グラフの種別。実データが無い概念コラムは含めない（静的SVG維持）。
+const CHART_VARIANTS: Record<string, { variant: ColumnChartVariant; tickers?: string[] }> = {
+  "risk-contribution": { variant: "risk-contribution" },
+  "efficient-frontier": { variant: "scatter" },
+  "dividend-vs-growth": { variant: "assets", tickers: ["VYM", "SPY", "VNQ"] },
+  "correlation-and-diversification": { variant: "heatmap" },
+  "sharpe-ratio-basics": { variant: "sharpe", tickers: ["SPY", "BND", "GLD", "VNQ"] },
+  "max-drawdown-and-risk": { variant: "historical", tickers: ["SPY", "BND"] },
+  "all-country-vs-sp500": { variant: "historical", tickers: ["VT", "SPY"] },
+  "gold-in-portfolio": { variant: "assets", tickers: ["GLD", "SPY", "BND"] },
+  "reit-vs-stock-bond": { variant: "radar", tickers: ["VNQ", "SPY", "IEF"] },
+  "bond-usefulness": { variant: "assets", tickers: ["IEF", "SPY", "GLD"] },
+  "reit-in-portfolio": { variant: "assets", tickers: ["VNQ", "VNQI", "SPY", "GLD"] },
+};
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -62,6 +78,13 @@ export default async function ColumnDetailPage({ params }: Props) {
             </p>
           )}
         </header>
+
+        {CHART_VARIANTS[slug] && (
+          <ColumnChart
+            variant={CHART_VARIANTS[slug].variant}
+            tickers={CHART_VARIANTS[slug].tickers}
+          />
+        )}
 
         <div
           className="prose"

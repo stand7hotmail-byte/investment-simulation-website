@@ -10,6 +10,8 @@ import { SimulationResults } from "@/components/SimulationResults";
 import { MARKET, DEFAULT_ASSETS, MARKET_TICKER_KEYS } from "@/lib/defaults";
 import { useSimulation } from "@/hooks/useSimulation";
 import { handleTabKeyDown } from "@/lib/tabs";
+import { AFFILIATE_ENTRIES } from "@/lib/affiliate";
+import { AffiliateLink } from "@/components/AffiliateLink";
 
 type MobileTab = "inputs" | "results" | "info";
 const MOBILE_TABS: MobileTab[] = ["inputs", "results", "info"];
@@ -196,6 +198,19 @@ export default function Home() {
                 years={settings.years}
                 simulations={settings.simulations}
               />
+              {AFFILIATE_ENTRIES.length > 0 && (
+                <section className="card" style={{ marginTop: "16px", padding: "16px" }}>
+                  <h2 style={{ fontSize: "1rem", margin: "0 0 8px" }}>関連する証券口座・投資サービス</h2>
+                  {AFFILIATE_ENTRIES.map((entry) => (
+                    <div key={entry.id} style={{ marginBottom: "8px" }}>
+                      <AffiliateLink entry={entry} />
+                      <span style={{ color: "var(--muted)", fontSize: "0.8rem", marginLeft: "8px" }}>
+                        {entry.description}
+                      </span>
+                    </div>
+                  ))}
+                </section>
+              )}
             </>
           )}
         </div>
@@ -258,6 +273,10 @@ export default function Home() {
         >
           <Link href="/columns" style={{ color: "var(--accent)", textDecoration: "none" }}>
             投資コラム一覧を見る →
+          </Link>
+          {" ・ "}
+          <Link href="/privacy" style={{ color: "var(--accent)", textDecoration: "none" }}>
+            プライバシーポリシー
           </Link>
         </footer>
       </div>
