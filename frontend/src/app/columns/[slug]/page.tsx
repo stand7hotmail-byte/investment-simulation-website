@@ -17,6 +17,7 @@ const CHART_VARIANTS: Record<string, { variant: ColumnChartVariant; tickers?: st
   "reit-vs-stock-bond": { variant: "radar", tickers: ["VNQ", "SPY", "IEF"] },
   "bond-usefulness": { variant: "assets", tickers: ["IEF", "SPY", "GLD"] },
   "reit-in-portfolio": { variant: "assets", tickers: ["VNQ", "VNQI", "SPY", "GLD"] },
+  "max-sharpe-vs-sp500": { variant: "sharpe", tickers: ["SPY", "VWOB", "BTC"] },
 };
 
 type Props = {
