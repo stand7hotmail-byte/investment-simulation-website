@@ -2,7 +2,7 @@
 <rect width="100%" height="100%" fill="#ffffff"/>
 <style>text { font-family: sans-serif; } .axis { font-size: 10px; fill: #64748b; } .label { font-size: 11px; fill: #334155; }</style>
 <text x="400.0" y="26" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a">最大シャープレシオ vs S&amp;P500 資産推移</text>
-<text x="400.0" y="44" text-anchor="middle" font-size="11" fill="#64748b">10年・5000回シミュレーション（初期=100、y軸は300でクリップ）</text>
+<text x="400.0" y="44" text-anchor="middle" font-size="11" fill="#64748b">10年・5000回シミュレーション（初期=100、y軸は0〜500）</text>
 <line x1="64" y1="384.0" x2="776" y2="384.0" stroke="#e2e8f0" stroke-width="1"/>
 <text x="56" y="388.0" text-anchor="end" class="axis">0</text>
 <line x1="64" y1="318.0" x2="776" y2="318.0" stroke="#e2e8f0" stroke-width="1"/>
