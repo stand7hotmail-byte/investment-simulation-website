@@ -72,7 +72,7 @@ investment-simulation-website/
 | 日本株インデックス | EWJ | 6.5% | 21.4% |
 | 途上国株インデックス | VWO | 7.2% | 20.93% |
 | 途上国REIT（米除く世界） | VNQI | 8.1% | 15.98% |
-| 途上国政府債インデックス | VWOB | 3.8% | 3.95% |
+| 途上国政府債インデックス | VWOB | 5.8% | 8.83% |
 | 先進国REIT | VNQ | 7.1% | 15.5% |
 | 金（米ドル建て） | GLD | 5.2% | 15.0% |
 | 米国国債インデックス | IEF | 2.5% | 5.5% |
@@ -104,7 +104,7 @@ investment-simulation-website/
 - 相関係数は実終値ベース（配当調整なし）で算出しており、分配込みでは値は変わる。
 - VWO は先進国を含まない純粋な途上国株インデックス。EWJ は米ドル建て。
 - **純粋な途上国 REIT の ETF は米国上場に存在しない**。VNQI は米を除く世界（先進国＋途上国）の不動産であり、EM REIT の純粋な代理ではない。
-- **VNQI / VWOB の期待リターン・σは流用値**。JPM マトリクスに対応業種の行が無いため、VNQI は Asia Pacific Core Real Estate（8.10 / 15.98）、VWOB は World ex-U.S. Government Bonds ヘッジあり（3.80 / 3.95）。同じ JPM 仮定の Emerging Markets Sovereign Debt は 5.80 / 8.83。
+- **VNQI / VWOB の期待リターン・σは流用値**。JPM マトリクスに対応業種の行が無いため、VNQI は Asia Pacific Core Real Estate（8.10 / 15.98）、VWOB は Emerging Markets Sovereign Debt（5.80 / 8.83）を代理に使用。
 - 数値は検証していない。投資判断に使用しないこと。
 
 
