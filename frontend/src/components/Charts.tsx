@@ -5,6 +5,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   Legend,
   Line,
   LineChart,
@@ -18,6 +19,7 @@ import {
 } from "recharts";
 import { formatAxisYen, formatPercent, formatYen } from "@/lib/format";
 import { buildCombinedRows } from "@/lib/chartData";
+import { PALETTE } from "@/lib/defaults";
 import type {
   MonteCarloResponse,
   PortfolioResponse,
@@ -118,70 +120,113 @@ export const ScatterChart = memo(function ScatterChart({ data }: { data: Portfol
     () => [{ vol: data.volatility, ret: data.expected_return }],
     [data.volatility, data.expected_return]
   );
+  const assetData = useMemo(
+    () =>
+      (data.assets || []).map((a, i) => ({
+        name: a.name,
+        vol: a.volatility,
+        ret: a.expected_return,
+        color: PALETTE[i % PALETTE.length],
+      })),
+    [data.assets]
+  );
 
   return (
-    <ResponsiveContainer width="100%" height={360}>
-      <RechartsScatterChart margin={{ top: 16, right: 20, bottom: 50, left: 24 }} accessibilityLayer>
-        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-        <XAxis
-          type="number"
-          dataKey="vol"
-          name="リスク"
-          domain={["dataMin", "dataMax"]}
-          tickFormatter={(v: number) => formatPercent(v, 0)}
-          tick={{ fontSize: 11 }}
-          label={{ value: "リスク（年率σ）", position: "bottom", offset: 10, fontSize: 12 }}
-        />
-        <YAxis
-          type="number"
-          dataKey="ret"
-          name="リターン"
-          domain={["dataMin", "dataMax"]}
-          tickFormatter={(v: number) => formatPercent(v, 0)}
-          tick={{ fontSize: 11 }}
-          label={{
-            value: "期待リターン",
-            angle: -90,
-            position: "insideLeft",
-            offset: -10,
-            style: { textAnchor: "middle" },
-            fontSize: 12,
-          }}
-          width={72}
-        />
-        <Tooltip
-          formatter={(v) => formatPercent(Number(v), 2)}
-          cursor={{ strokeDasharray: '3 3' }}
-        />
-        <Legend verticalAlign="top" height={36}/>
-        <Scatter
-          name="効率的フロンティア"
-          data={frontierData}
-          fill="#15803d"
-          line={{ stroke: "#15803d", strokeWidth: 2 }}
-        />
-        <Scatter
-          name="ランダム構成"
-          data={scatterData}
-          fill="#3b82f6"
-        />
-        <Scatter
-          name="現在の構成"
-          data={currentData}
-          fill="#b45309"
-        />
-        <ReferenceLine
-          x={data.volatility}
-          stroke="#b45309"
-          strokeDasharray="5 4"
-        />
-        <ReferenceLine
-          y={data.expected_return}
-          stroke="#b45309"
-          strokeDasharray="5 4"
-          label={{ value: "現在の構成", fill: "#b45309", fontSize: 12, position: "top" }}
-        />
-      </RechartsScatterChart>
-    </ResponsiveContainer>
+    <div>
+      <ResponsiveContainer width="100%" height={360}>
+        <RechartsScatterChart margin={{ top: 16, right: 20, bottom: 50, left: 24 }} accessibilityLayer>
+          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+          <XAxis
+            type="number"
+            dataKey="vol"
+            name="リスク"
+            domain={["dataMin", "dataMax"]}
+            tickFormatter={(v: number) => formatPercent(v, 0)}
+            tick={{ fontSize: 11 }}
+            label={{ value: "リスク（年率σ）", position: "bottom", offset: 10, fontSize: 12 }}
+          />
+          <YAxis
+            type="number"
+            dataKey="ret"
+            name="リターン"
+            domain={["dataMin", "dataMax"]}
+            tickFormatter={(v: number) => formatPercent(v, 0)}
+            tick={{ fontSize: 11 }}
+            label={{
+              value: "期待リターン",
+              angle: -90,
+              position: "insideLeft",
+              offset: -10,
+              style: { textAnchor: "middle" },
+              fontSize: 12,
+            }}
+            width={72}
+          />
+          <Tooltip
+            formatter={(v) => formatPercent(Number(v), 2)}
+            cursor={{ strokeDasharray: '3 3' }}
+          />
+          <Legend verticalAlign="top" height={36}/>
+          <Scatter
+            name="ランダム構成"
+            data={scatterData}
+            fill="#cbd5e1"
+          />
+          <Scatter
+            name="効率的フロンティア"
+            data={frontierData}
+            fill="#15803d"
+            line={{ stroke: "#15803d", strokeWidth: 2 }}
+          />
+          <Scatter
+            name="現在の構成"
+            data={currentData}
+            fill="#b45309"
+          />
+          <Scatter
+            name="個別資産"
+            data={assetData}
+            label={(p: any) => {
+              const pt = p?.payload ?? p;
+              if (pt?.x == null || pt?.y == null) return null;
+              return (
+                <text x={pt.x} y={pt.y - 9} fill={pt.color} fontSize={10} textAnchor="middle">
+                  {pt.name}
+                </text>
+              );
+            }}
+          >
+            {assetData.map((a, i) => (
+              <Cell key={i} fill={a.color} />
+            ))}
+          </Scatter>
+          <ReferenceLine
+            x={data.volatility}
+            stroke="#b45309"
+            strokeDasharray="5 4"
+          />
+          <ReferenceLine
+            y={data.expected_return}
+            stroke="#b45309"
+            strokeDasharray="5 4"
+            label={{ value: "現在の構成", fill: "#b45309", fontSize: 12, position: "top" }}
+          />
+        </RechartsScatterChart>
+      </ResponsiveContainer>
+      <div
+        className="asset-legend"
+        style={{ display: "flex", flexWrap: "wrap", gap: "6px 14px", marginTop: 8, paddingTop: 8, borderTop: "1px solid var(--border)" }}
+      >
+        {assetData.map((a) => (
+          <span key={a.name} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12 }}>
+            <span
+              aria-hidden="true"
+              style={{ width: 10, height: 10, borderRadius: "50%", background: a.color, flexShrink: 0 }}
+            />
+            {a.name}
+          </span>
+        ))}
+      </div>
+    </div>
   );
 });

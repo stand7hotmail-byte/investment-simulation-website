@@ -168,7 +168,7 @@ export function SimulationResults({
             <h2>リスク・リターン散布図（効率的フロンティア）</h2>
           </header>
           <p className="hint">
-            青点はランダム生成した300通りの配分、緑線は効率的フロンティア、橙点は現在のポートフォリオです。
+            点はランダム生成した300通りの配分（灰）、緑線は効率的フロンティア、橙点は現在のポートフォリオです。色付きの点とラベルは各アセットのリスク・リターンです。
           </p>
           <ScatterChart data={portfolio} />
         </section>
