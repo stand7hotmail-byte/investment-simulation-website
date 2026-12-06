@@ -52,7 +52,8 @@ const TITLES: Record<ColumnChartVariant, string> = {
 
 const FOOTNOTES: Partial<Record<ColumnChartVariant, string>> = {
   "risk-contribution": "※ 均等加重（各資産1/N）と相関行列から算出した試算値です。",
-  sharpe: "※ 期待リターンと無リスク金利から算出した試算値です。",
+  sharpe:
+    "※ 期待リターンと無リスク金利から算出した試算値です。緑=シャープ0.5以上／赤=0.5未満で、0.5から離れるほど濃く表示しています。",
   historical: "※ 各ETFの過去実績リターン（代理表示）です。将来を保証するものではありません。",
   radar: "※ 各指標を最小-最大で0-100に正規化した相対比較です。",
 };
@@ -61,6 +62,15 @@ function heatColor(v: number): string {
   // 0..1 -> 薄い青〜濃い青
   const light = 92 - v * 55;
   return `hsl(221, 83%, ${light}%)`;
+}
+
+/** シャープレシオの色: 0.5以上=緑/未満=赤、0.5から遠いほど濃い */
+function sharpeColor(v: number): string {
+  const green = v >= 0.5;
+  const dist = Math.min(Math.abs(v - 0.5) / 0.3, 1); // 0..1
+  const hue = green ? 160 : 0;
+  const light = 70 - dist * 32; // 70%(境界付近)→38%(遠い)
+  return `hsl(${hue}, 65%, ${light}%)`;
 }
 
 export default function ColumnChart({
@@ -165,7 +175,7 @@ function SharpeChart({
         <Tooltip formatter={(v: unknown) => [Number(v).toFixed(2)]} />
         <Bar dataKey="sharpe" name="シャープレシオ" fill="#059669">
           {rows.map((r) => (
-            <Cell key={r.ticker} fill={r.sharpe >= 0.5 ? "#059669" : "#dc2626"} />
+            <Cell key={r.ticker} fill={sharpeColor(r.sharpe)} />
           ))}
         </Bar>
       </BarChart>
