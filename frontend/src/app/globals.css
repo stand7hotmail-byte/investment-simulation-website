@@ -675,6 +675,10 @@ td:first-child input {
   padding-left: 12px;
   color: var(--muted);
 }
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
 
 .chart-figure {
   overflow-x: visible;
