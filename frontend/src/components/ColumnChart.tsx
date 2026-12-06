@@ -66,9 +66,11 @@ function heatColor(v: number): string {
 export default function ColumnChart({
   variant,
   tickers = [],
+  portfolioSharpe,
 }: {
   variant: ColumnChartVariant;
   tickers?: string[];
+  portfolioSharpe?: number;
 }) {
   return (
     <figure
@@ -80,7 +82,7 @@ export default function ColumnChart({
       <p style={{ fontSize: "0.8rem", color: "var(--muted)", margin: "0 0 12px" }}>
         当サイトのmarket-data.json（各ETFの実績データ）から自動生成
       </p>
-      {renderChart(variant, tickers)}
+      {renderChart(variant, tickers, portfolioSharpe)}
       {FOOTNOTES[variant] && (
         <p style={{ fontSize: "0.75rem", color: "var(--muted)", margin: "8px 0 0" }}>
           {FOOTNOTES[variant]}
@@ -90,14 +92,18 @@ export default function ColumnChart({
   );
 }
 
-function renderChart(variant: ColumnChartVariant, tickers: string[]) {
+function renderChart(
+  variant: ColumnChartVariant,
+  tickers: string[],
+  portfolioSharpe?: number,
+) {
   switch (variant) {
     case "assets":
       return <AssetsChart tickers={tickers} />;
     case "risk-contribution":
       return <RiskContributionChart />;
     case "sharpe":
-      return <SharpeChart tickers={tickers} />;
+      return <SharpeChart tickers={tickers} portfolioSharpe={portfolioSharpe} />;
     case "scatter":
       return <ScatterPlot />;
     case "heatmap":
@@ -142,13 +148,19 @@ function RiskContributionChart() {
   );
 }
 
-function SharpeChart({ tickers }: { tickers: string[] }) {
-  const rows = getSharpeRows(tickers);
+function SharpeChart({
+  tickers,
+  portfolioSharpe,
+}: {
+  tickers: string[];
+  portfolioSharpe?: number;
+}) {
+  const rows = getSharpeRows(tickers, portfolioSharpe);
   return (
     <ResponsiveContainer width="100%" height={300}>
       <BarChart data={rows} margin={{ top: 8, right: 16, bottom: 8, left: 0 }} accessibilityLayer>
         <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-        <XAxis dataKey="name" tick={{ fontSize: 10 }} interval={0} />
+        <XAxis dataKey="ticker" tick={{ fontSize: 10 }} interval={0} />
         <YAxis tick={{ fontSize: 11 }} width={40} />
         <Tooltip formatter={(v: unknown) => [Number(v).toFixed(2)]} />
         <Bar dataKey="sharpe" name="シャープレシオ" fill="#059669">

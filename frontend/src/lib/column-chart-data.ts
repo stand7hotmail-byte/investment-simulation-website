@@ -116,7 +116,10 @@ export function getHistoricalReturnRows(tickers: string[]): HistoricalReturnRow[
 }
 
 /** シャープレシオ (期待リターン - 無リスク金利) / ボラ */
-export function getSharpeRows(tickers: string[]): SharpeRow[] {
+export function getSharpeRows(
+  tickers: string[],
+  portfolioSharpe?: number,
+): SharpeRow[] {
   const rf = MARKET.riskFreeRate;
   const rows: SharpeRow[] = [];
   for (const ticker of tickers) {
@@ -127,6 +130,9 @@ export function getSharpeRows(tickers: string[]): SharpeRow[] {
       name: asset.name,
       sharpe: (asset.expectedReturn - rf) / asset.volatility,
     });
+  }
+  if (portfolioSharpe !== undefined) {
+    rows.push({ ticker: "MAX", name: "最大シャープ配分", sharpe: portfolioSharpe });
   }
   return rows;
 }

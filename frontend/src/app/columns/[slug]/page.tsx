@@ -5,7 +5,10 @@ import { getAllColumns, getColumnBySlug } from "@/lib/columns";
 import ColumnChart, { type ColumnChartVariant } from "@/components/ColumnChart";
 
 // slug → データ連動グラフの種別。実データが無い概念コラムは含めない（静的SVG維持）。
-const CHART_VARIANTS: Record<string, { variant: ColumnChartVariant; tickers?: string[] }> = {
+const CHART_VARIANTS: Record<
+  string,
+  { variant: ColumnChartVariant; tickers?: string[]; portfolioSharpe?: number }
+> = {
   "risk-contribution": { variant: "risk-contribution" },
   "efficient-frontier": { variant: "scatter" },
   "dividend-vs-growth": { variant: "assets", tickers: ["VYM", "SPY", "VNQ"] },
@@ -17,7 +20,11 @@ const CHART_VARIANTS: Record<string, { variant: ColumnChartVariant; tickers?: st
   "reit-vs-stock-bond": { variant: "radar", tickers: ["VNQ", "SPY", "IEF"] },
   "bond-usefulness": { variant: "assets", tickers: ["IEF", "SPY", "GLD"] },
   "reit-in-portfolio": { variant: "assets", tickers: ["VNQ", "VNQI", "SPY", "GLD"] },
-  "max-sharpe-vs-sp500": { variant: "sharpe", tickers: ["SPY", "VWOB", "BTC"] },
+  "max-sharpe-vs-sp500": {
+    variant: "sharpe",
+    tickers: ["BND", "VWOB", "VYM", "BTC", "GLD", "SPY"],
+    portfolioSharpe: 0.738,
+  },
 };
 
 type Props = {
@@ -84,6 +91,7 @@ export default async function ColumnDetailPage({ params }: Props) {
           <ColumnChart
             variant={CHART_VARIANTS[slug].variant}
             tickers={CHART_VARIANTS[slug].tickers}
+            portfolioSharpe={CHART_VARIANTS[slug].portfolioSharpe}
           />
         )}
 
