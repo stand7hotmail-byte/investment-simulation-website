@@ -151,7 +151,7 @@
       "maxDrawdown": 0
     },
     {
-      "name": "途上国REIT（米除く世界）",
+      "name": "新興国REIT（新興国のみ）",
       "ticker": "VNQI",
       "expectedReturn": 0.081,
       "volatility": 0.1598,
@@ -446,7 +446,7 @@
       "equity_us": "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 6.70% / ボラティリティ 16.47%。 参考: UBS GIRY 2026 米国株長期平均 8.8% p.a.(名目, 1900-2025)。",
       "equity_jp": "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 9.00% / ボラティリティ 15.77%。 参考: UBS GIRY 2026 日本株長期平均 6.5% p.a.(名目, 1900-2025)。",
       "equity_em": "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 7.20% / ボラティリティ 20.93%。 参考: UBS GIRY 2026 途上国株長期平均 6.9% p.a.(名目, 1900-2025)。",
-      "reit_em": "J.P. Morgan 2026 LTCMA (USD, 2025-09-30) の Asia Pacific Core Real Estate 行を流用 (複合リターン 8.10 / ボラティリティ 15.98%)。 参考: JPM 仮定に EM REIT 業種の行は存在しない。VNQI は米除く世界の REIT で、EM 単独の口径ではない。",
+      "reit_em": "J.P. Morgan 2026 LTCMA (USD, 2025-09-30) の Asia Pacific Core Real Estate 行を流用 (複合リターン 8.10 / ボラティリティ 15.98%)。 参考: JPM 仮定に EM REIT 業種の行は存在しない。VNQI は新興国REIT（新興国のみ）で、EM 単独の口径ではない。",
       "bond_em": "J.P. Morgan 2026 LTCMA (USD, 2025-09-30) の Emerging Markets Sovereign Debt 行 (複合リターン 5.80 / ボラティリティ 8.83%)。VWOB はヘッジなしの USD 建て EM 政府債で、この値は同じ JPM 仮定の EM ソブリン債前提。",
       "reit": "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 8.00% / ボラティリティ 17.40%。 参考: UBS GIRY 2026 REIT 長期平均 7.1% p.a.(名目, 1900-2025)。",
       "gold": "J.P. Morgan AM 2026 LTCMA (USD, 2025-09-30): 複合リターン 4.00% / ボラティリティ 16.68%。 参考: UBS GIRY 2026 金長期平均 5.2% p.a.(名目, 1900-2025)。",
