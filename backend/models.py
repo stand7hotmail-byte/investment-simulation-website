@@ -5,9 +5,9 @@ from pydantic import BaseModel, Field
 
 class Asset(BaseModel):
     name: str = Field(min_length=1, max_length=40)
-    weight: float = Field(ge=0)
-    expected_return: float = Field(alias="expectedReturn")
-    volatility: float = Field(ge=0)
+    weight: float = Field(ge=0, le=100)
+    expected_return: float = Field(alias="expectedReturn", ge=-1, le=100)
+    volatility: float = Field(ge=0, le=1000)
 
     model_config = {"populate_by_name": True}
 
@@ -15,7 +15,7 @@ class Asset(BaseModel):
 class PortfolioRequest(BaseModel):
     assets: list[Asset] = Field(min_length=1, max_length=30)
     correlations: list[list[float]] | None = None
-    risk_free_rate: float = Field(default=0.0, alias="riskFreeRate")
+    risk_free_rate: float = Field(default=0.0, alias="riskFreeRate", ge=-1, le=1)
     scatter_points: int = Field(default=150, ge=0, le=2000, alias="scatterPoints")
     frontier_points: int = Field(default=30, ge=0, le=200, alias="frontierPoints")
 
@@ -26,7 +26,7 @@ class StrategyAllocateRequest(BaseModel):
     strategy_id: str = Field(alias="strategyId")
     assets: list[Asset] = Field(min_length=1, max_length=30)
     correlations: list[list[float]] | None = None
-    risk_free_rate: float = Field(default=0.0, alias="riskFreeRate")
+    risk_free_rate: float = Field(default=0.0, alias="riskFreeRate", ge=-1, le=1)
 
     model_config = {"populate_by_name": True}
 
@@ -35,9 +35,9 @@ class ProjectionRequest(BaseModel):
     model_config = {"populate_by_name": True}
     assets: list[Asset] = Field(min_length=1, max_length=30)
     correlations: list[list[float]] | None = None
-    risk_free_rate: float = Field(default=0.0, alias="riskFreeRate")
-    initial_investment: float = Field(default=0, ge=0, alias="initialInvestment")
-    monthly_contribution: float = Field(default=0, ge=0, alias="monthlyContribution")
+    risk_free_rate: float = Field(default=0.0, alias="riskFreeRate", ge=-1, le=1)
+    initial_investment: float = Field(default=0, ge=0, alias="initialInvestment", le=10_000_000)
+    monthly_contribution: float = Field(default=0, ge=0, alias="monthlyContribution", le=100_000)
     years: int = Field(default=20, ge=1, le=80)
 
 

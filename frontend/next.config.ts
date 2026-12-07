@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
     const backendUrl =
       process.env.BACKEND_URL ||
       process.env.NEXT_PUBLIC_API_URL ||
-      "https://investment-simulation-website.onrender.com";
+      "https://investment-simulation-website-z5aj.vercel.app";
     return [
       {
         source: "/api/:path*",
