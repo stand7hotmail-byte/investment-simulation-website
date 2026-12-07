@@ -5,13 +5,6 @@ import { marked } from "marked";
 
 const COLUMNS_DIR = path.join(process.cwd(), "content", "columns");
 
-// marked はデフォルトで HTML をサニタイズしないが、
-// 現在のマークダウン内容は見出し/テーブル/画像のみなので安全です。
-// 将来的に HTML が含まれるようになる場合は DOMPurify などでサニタイズしてください。
-marked.setOptions({
-  sanitize: true,
-});
-
 export interface ColumnPost {
   slug: string;
   title: string;
