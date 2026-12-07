@@ -40,7 +40,7 @@ export function useSimulation() {
   useEffect(() => {
     api.getStrategies()
       .then((res) => setStrategies(res.strategies || []))
-      .catch((err) => console.error("Failed to load strategies", err));
+      .catch(() => console.warn("Failed to load strategies"));
   }, []);
 
   // 手動でアセットが更新された時のハンドラー
@@ -86,8 +86,8 @@ export function useSimulation() {
             return prev.map((a, i) => ({ ...a, weight: normalized[i] }));
           });
         }
-      } catch (e) {
-        console.error("Failed to allocate strategy", e);
+      } catch {
+        console.warn("Failed to allocate strategy");
       } finally {
         isSyncingStrategyRef.current = false;
       }
