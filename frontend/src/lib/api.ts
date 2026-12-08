@@ -57,6 +57,7 @@ export const api = {
   portfolio: (body: unknown) => post<import("./types").PortfolioResponse>("/api/portfolio", body),
   projection: (body: unknown) => post<import("./types").ProjectionResponse>("/api/projection", body),
   monteCarlo: (body: unknown) => post<import("./types").MonteCarloResponse>("/api/monte-carlo", body),
+  withdrawal: (body: unknown) => post<import("./types").WithdrawalResponse>("/api/withdrawal", body),
   getStrategies: () => get<{ strategies: Strategy[] }>("/api/strategies"),
   allocateStrategy: (body: { strategy_id: string; assets: Asset[]; correlations?: number[][]; risk_free_rate?: number }) =>
     post<import("./types").StrategyAllocationResponse>("/api/strategy/allocate", body),

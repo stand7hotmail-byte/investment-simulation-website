@@ -10,6 +10,7 @@ from models import (
     ProjectionRequest,
     ProjectionResponse,
     StrategyAllocateRequest,
+    WithdrawalRequest,
 )
 from strategies import (
     RiskParityStrategy,
@@ -26,6 +27,7 @@ from simulation import (
     portfolio_stats,
     project,
     random_portfolios,
+    withdrawal_monte_carlo,
 )
 
 app = FastAPI(title="Portfolio Simulator API", version="1.0.0")
@@ -48,7 +50,31 @@ def _stats(payload, risk_free_rate: float = 0.0) -> dict:
     stats["_mu"] = [a.expected_return for a in payload.assets]
     return stats
 
-@app.get("/api/health") 
+@app.post("/api/withdrawal")
+def withdrawal_endpoint(payload: WithdrawalRequest) -> dict:
+    try:
+        stats = portfolio_stats(payload.assets, payload.correlations, payload.risk_free_rate)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    expected_return = stats["expected_return"]
+    volatility = stats["volatility"]
+    try:
+        result = withdrawal_monte_carlo(
+            expected_return=expected_return,
+            volatility=volatility,
+            years=payload.years,
+            initial_investment=payload.initial_investment,
+            monthly_withdrawal=payload.monthly_withdrawal,
+            withdrawal_start_month=payload.withdrawal_start_month,
+            simulations=payload.simulations,
+            seed=payload.seed,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return result
+
+
+@app.get("/api/health")
 def health() -> dict:
     return {"status": "ok"}
 

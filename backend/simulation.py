@@ -241,3 +241,77 @@ def monte_carlo(
         },
     }
 
+
+def withdrawal_monte_carlo(
+    expected_return: float,
+    volatility: float,
+    years: int,
+    initial_investment: float,
+    monthly_withdrawal: float,
+    withdrawal_start_month: int,
+    simulations: int,
+    seed: int | None = None,
+    chunk: int = 2000,
+) -> dict:
+    """毎月の固定額取り崩しシミュレーション。
+
+    各月: balance = balance * (1 + monthly_return) - (monthly_withdrawal if t >= start_month else 0)
+    残高が0未満になったパスを「枯渇」として記録し、残りの月は追跡を打ち切る。
+    """
+    months = years * MONTHS_PER_YEAR
+    rng = np.random.default_rng(seed)
+    drift = monthly_growth_rate(expected_return)
+    sigma_monthly = volatility / np.sqrt(MONTHS_PER_YEAR)
+
+    # 各パスの残高（行：シミュレーション、列：月の末月末残高）
+    balance = np.full((simulations,), float(initial_investment), dtype=float)
+    # 最初の枯渇月（-1 = 枯渇しない）
+    depletion_month = np.full((simulations,), -1, dtype=int)
+    active = np.ones((simulations,), dtype=bool)
+
+    for month in range(1, months + 1):
+        if not active.any():
+            break
+        shocks = rng.standard_normal(active.sum())
+        monthly_ret = drift + sigma_monthly * shocks
+        balance[active] = balance[active] * (1.0 + monthly_ret)
+        if month >= withdrawal_start_month:
+            balance[active] -= monthly_withdrawal
+        depleted = active & (balance <= 0)
+        if depleted.any():
+            depletion_month[depleted] = month
+        active = active & ~depleted
+
+    # 残高の概略（analytical 毎月の残高集計は終了時点のみ）
+    terminal = balance[active] if active.any() else np.array([0.0])
+    depleted_count = int(np.count_nonzero(depletion_month >= 0))
+    survive_count = simulations - depleted_count
+
+    return {
+        "years": years,
+        "months": months,
+        "total_withdrawn": round(float(monthly_withdrawal * max(survive_count, 0) * months), 2),
+        "survive_count": survive_count,
+        "deplete_count": depleted_count,
+        "prob_survive": round(float(survive_count / simulations), 4),
+        "prob_deplete": round(float(depleted_count / simulations), 4),
+        "median_depletion_month": (
+            int(np.median(depletion_month[depletion_month >= 0])) if depleted_count > 0 else None
+        ),
+        "terminal": {
+            "mean": round(float(terminal.mean()), 2),
+            "median": round(float(np.median(terminal)), 2),
+            "p5": round(float(np.percentile(terminal, 5)), 2),
+            "p95": round(float(np.percentile(terminal, 95)), 2),
+            "min": round(float(terminal.min()), 2),
+            "max": round(float(terminal.max()), 2),
+        } if active.any() else {
+            "mean": 0.0,
+            "median": 0.0,
+            "p5": 0.0,
+            "p95": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+        },
+    }
+

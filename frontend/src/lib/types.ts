@@ -53,6 +53,11 @@ export interface ProjectionRequest extends PortfolioRequest {
   years: number;
 }
 
+export interface WithdrawalRequest extends ProjectionRequest {
+  monthly_withdrawal: number;
+  withdrawal_start_month: number;
+}
+
 export interface ProjectionResponse {
   years: number[];
   balance: number[];
@@ -92,4 +97,23 @@ export interface Strategy {
 
 export interface StrategyAllocationResponse {
   weights: number[];
+}
+
+export interface WithdrawalResponse {
+  years: number[];
+  months: number;
+  total_withdrawn: number;
+  survive_count: number;
+  deplete_count: number;
+  prob_survive: number;
+  prob_deplete: number;
+  median_depletion_month?: number;
+  terminal: {
+    mean: number;
+    median: number;
+    p5: number;
+    p95: number;
+    min: number;
+    max: number;
+  };
 }

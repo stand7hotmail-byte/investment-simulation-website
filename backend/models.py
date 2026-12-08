@@ -46,6 +46,11 @@ class MonteCarloRequest(ProjectionRequest):
     seed: int | None = None
 
 
+class WithdrawalRequest(ProjectionRequest):
+    monthly_withdrawal: float = Field(default=0, ge=0, alias="monthlyWithdrawal")
+    withdrawal_start_month: int = Field(default=1, ge=1, alias="withdrawalStartMonth")
+
+
 class ProjectionResponse(BaseModel):
     years: list[int]
     balance: list[float]

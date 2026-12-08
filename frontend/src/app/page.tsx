@@ -29,6 +29,7 @@ export default function Home() {
     portfolio,
     projection,
     monteCarlo,
+    withdrawal,
     busy,
     error,
     run,
@@ -197,6 +198,7 @@ export default function Home() {
                 monteCarlo={monteCarlo}
                 years={settings.years}
                 simulations={settings.simulations}
+                withdrawal={withdrawal}
               />
               {AFFILIATE_ENTRIES.length > 0 && (
                 <section className="card" style={{ marginTop: "16px", padding: "16px" }}>

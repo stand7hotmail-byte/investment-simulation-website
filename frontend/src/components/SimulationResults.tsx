@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ScatterChart, FutureSimulationChart, HistogramChart } from "@/components/Charts";
 import { formatPercent, formatYen } from "@/lib/format";
 import { handleTabKeyDown } from "@/lib/tabs";
-import type { PortfolioResponse, ProjectionResponse, MonteCarloResponse } from "@/lib/types";
+import type { PortfolioResponse, ProjectionResponse, MonteCarloResponse, WithdrawalResponse } from "@/lib/types";
 
 interface SimulationResultsProps {
   portfolio: PortfolioResponse;
@@ -12,10 +12,11 @@ interface SimulationResultsProps {
   monteCarlo: MonteCarloResponse;
   years: number;
   simulations: number;
+  withdrawal?: WithdrawalResponse | null;
 }
 
-type ResultTab = "all" | "projection" | "frontier" | "distribution";
-const RESULT_TABS: ResultTab[] = ["all", "projection", "frontier", "distribution"];
+type ResultTab = "all" | "projection" | "frontier" | "distribution" | "withdrawal";
+const RESULT_TABS: ResultTab[] = ["all", "projection", "frontier", "distribution", "withdrawal"];
 
 export function SimulationResults({
   portfolio,
@@ -23,12 +24,14 @@ export function SimulationResults({
   monteCarlo,
   years,
   simulations,
+  withdrawal,
 }: SimulationResultsProps) {
   const [activeTab, setActiveTab] = useState<ResultTab>("all");
 
   const showProjection = activeTab === "all" || activeTab === "projection";
   const showFrontier = activeTab === "all" || activeTab === "frontier";
   const showDistribution = activeTab === "all" || activeTab === "distribution";
+  const showWithdrawal = activeTab === "all" || activeTab === "withdrawal";
 
   return (
     <div className="results-container">
@@ -102,6 +105,22 @@ export function SimulationResults({
         >
           📊 最終資産分布
         </button>
+        {withdrawal !== null && (
+          <button
+            type="button"
+            role="tab"
+            id="tab-withdrawal"
+            aria-selected={activeTab === "withdrawal"}
+            aria-controls="result-panel"
+            tabIndex={activeTab === "withdrawal" ? 0 : -1}
+            className={`preset-btn ${activeTab === "withdrawal" ? "active-tab" : ""}`}
+            style={activeTab === "withdrawal" ? { background: "var(--accent)", color: "#fff", borderColor: "var(--accent)" } : {}}
+            onClick={() => setActiveTab("withdrawal")}
+            onKeyDown={(e) => handleTabKeyDown(e, RESULT_TABS, activeTab, setActiveTab)}
+          >
+            💸 取り崩し
+          </button>
+        )}
       </div>
 
       <div role="tabpanel" id="result-panel" aria-labelledby={`tab-${activeTab}`}>
@@ -159,6 +178,54 @@ export function SimulationResults({
             {simulations.toLocaleString()}回のシミュレーションにおける満期資産の出現頻度です（赤破線は元本）。
           </p>
           <HistogramChart data={monteCarlo} />
+        </section>
+      )}
+
+      {showWithdrawal && withdrawal !== null && (
+        <section className="card" aria-label="取り崩しシミュレーション">
+          <header className="card-head">
+            <h2>取り崩しシミュレーション結果</h2>
+            <span className="badge">{simulations.toLocaleString()}回試行</span>
+          </header>
+          <p className="hint">
+            期待リターン {formatPercent(portfolio.expected_return, 2)}・リスク {formatPercent(portfolio.volatility, 2)} を前提に、毎月一定額を取り崩し続けた場合の枯渇リスクを試算します。実際の結果は変動します。
+          </p>
+          <div className="stat-grid" style={{ marginTop: 16 }}>
+            <div className="stat">
+              <div className="label">生存確率</div>
+              <div className="value accent">{(withdrawal!.prob_survive * 100).toFixed(1)}%</div>
+              <div className="sub">{withdrawal!.survive_count} / {simulations} 回</div>
+            </div>
+            <div className="stat">
+              <div className="label">枯渇確率</div>
+              <div className="value" style={{ color: "var(--accent)" }}>{(withdrawal!.prob_deplete * 100).toFixed(1)}%</div>
+              <div className="sub">{withdrawal!.deplete_count} / {simulations} 回</div>
+            </div>
+            <div className="stat">
+              <div className="label">中央値枯渇月</div>
+              <div className="value">{withdrawal!.median_depletion_month ? `${withdrawal!.median_depletion_month} ヶ月後` : "全期間生存"}</div>
+            </div>
+            <div className="stat">
+              <div className="label">最終残高中央値</div>
+              <div className="value">{formatYen(withdrawal!.terminal.median)}</div>
+              <div className="sub">{Math.round(withdrawal!.terminal.median).toLocaleString("ja-JP")}円</div>
+            </div>
+            <div className="stat">
+              <div className="label">悲観（5%）</div>
+              <div className="value">{formatYen(withdrawal!.terminal.p5)}</div>
+              <div className="sub">{Math.round(withdrawal!.terminal.p5).toLocaleString("ja-JP")}円</div>
+            </div>
+            <div className="stat">
+              <div className="label">楽観（95%）</div>
+              <div className="value">{formatYen(withdrawal!.terminal.p95)}</div>
+              <div className="sub">{Math.round(withdrawal!.terminal.p95).toLocaleString("ja-JP")}円</div>
+            </div>
+            <div className="stat">
+              <div className="label">総取り崩し額（推計）</div>
+              <div className="value">{formatYen(withdrawal!.total_withdrawn)}</div>
+              <div className="sub">{Math.round(withdrawal!.total_withdrawn).toLocaleString("ja-JP")}円</div>
+            </div>
+          </div>
         </section>
       )}
 

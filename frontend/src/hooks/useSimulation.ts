@@ -4,11 +4,13 @@ import { api } from "@/lib/api";
 import { DEFAULT_ASSETS, DEFAULT_RISK_FREE_RATE, buildPayload, makeCorrelation, resizeCorrelation, normalizeStrategyWeights } from "@/lib/defaults";
 import type { Asset } from "@/lib/types";
 import type { SimSettings } from "@/components/SimulationSettings";
-import type { PortfolioResponse, ProjectionResponse, MonteCarloResponse, Strategy } from "@/lib/types";
+import type { PortfolioResponse, ProjectionResponse, MonteCarloResponse, Strategy, WithdrawalResponse } from "@/lib/types";
 
 const DEFAULT_SETTINGS: SimSettings = {
   initialInvestment: 1_000_000,
   monthlyContribution: 50_000,
+  monthlyWithdrawal: 0,
+  withdrawalStartMonth: 1,
   years: 30,
   simulations: 2000,
 };
@@ -25,6 +27,7 @@ export function useSimulation() {
   const [portfolio, setPortfolio] = useState<PortfolioResponse | null>(null);
   const [projection, setProjection] = useState<ProjectionResponse | null>(null);
   const [monteCarlo, setMonteCarlo] = useState<MonteCarloResponse | null>(null);
+  const [withdrawal, setWithdrawal] = useState<WithdrawalResponse | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -112,17 +115,21 @@ export function useSimulation() {
       ...base,
       initialInvestment: settings.initialInvestment,
       monthlyContribution: settings.monthlyContribution,
+      monthlyWithdrawal: settings.monthlyWithdrawal,
+      withdrawalStartMonth: settings.withdrawalStartMonth,
       years: settings.years,
     };
     try {
-      const [p, proj, mc] = await Promise.all([
+      const [p, proj, mc, w] = await Promise.all([
         api.portfolio(sim),
         api.projection(sim),
         api.monteCarlo({ ...sim, simulations: settings.simulations, seed: null }),
+        api.withdrawal({ ...sim, simulations: settings.simulations, seed: null }),
       ]);
       setPortfolio(p);
       setProjection(proj);
       setMonteCarlo(mc);
+      setWithdrawal(w);
     } catch (e) {
       setError(e instanceof Error ? e.message : "計算に失敗しました");
     } finally {
@@ -149,6 +156,7 @@ export function useSimulation() {
     portfolio,
     projection,
     monteCarlo,
+    withdrawal,
     busy,
     error,
     run,

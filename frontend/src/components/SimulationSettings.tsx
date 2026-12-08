@@ -7,6 +7,8 @@ import { CommaNumberInput } from "@/components/CommaNumberInput";
 export interface SimSettings {
   initialInvestment: number;
   monthlyContribution: number;
+  monthlyWithdrawal: number;
+  withdrawalStartMonth: number;
   years: number;
   simulations: number;
   strategyId?: string;
@@ -33,7 +35,7 @@ export default function SimulationSettings({ value, onChange, strategies = [] }:
   return (
     <section className="card" aria-label="積立条件設定">
       <header className="card-head">
-        <h2>3. 積立シミュレーション条件</h2>
+        <h2>3. 積立・取り崩しシミュレーション条件</h2>
       </header>
       <div className="field-grid">
         <label>
@@ -63,6 +65,26 @@ export default function SimulationSettings({ value, onChange, strategies = [] }:
             onChange={(val) => set("monthlyContribution", val)}
             ariaLabel="毎月の積立額"
           />
+        </label>
+        <label>
+          <span>毎月の取り崩し額（円）</span>
+          <CommaNumberInput
+            min={0}
+            value={value.monthlyWithdrawal}
+            onChange={(val) => set("monthlyWithdrawal", val)}
+            ariaLabel="毎月の取り崩し額"
+          />
+        </label>
+        <label>
+          <span>取り崩し開始月</span>
+          <input
+            type="number"
+            min={1}
+            max={12 * 30}
+            value={value.withdrawalStartMonth}
+            onChange={(e) =>
+              set("withdrawalStartMonth", Math.min(360, Math.max(1, num(e.target.value, 1))))}
+          />ヶ月目から開始
         </label>
         <label>
           <span>積立期間（年）</span>

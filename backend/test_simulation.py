@@ -1,6 +1,6 @@
 import time
 import numpy as np
-from simulation import efficient_frontier, monte_carlo, project
+from simulation import efficient_frontier, monte_carlo, project, withdrawal_monte_carlo
 
 def test_efficient_frontier_correctness_and_speed():
     n = 14
@@ -47,4 +47,71 @@ def test_monte_carlo_zero_vol_matches_projection():
 if __name__ == "__main__":
     test_efficient_frontier_correctness_and_speed()
     test_monte_carlo_zero_vol_matches_projection()
+def test_withdrawal_monte_carlo_basic():
+    """基本的な取り崩しシミュレーションの正しさを検証。"""
+    er, years = 0.08, 30
+    init = 10_000_000
+    mw = 50_000  # 月5万円の取り崩し
+    # 取り崩し開始は12ヶ月目（1年後）から
+    res = withdrawal_monte_carlo(
+        expected_return=er,
+        volatility=0.15,
+        years=years,
+        initial_investment=init,
+        monthly_withdrawal=mw,
+        withdrawal_start_month=12,
+        simulations=2000,
+        seed=42,
+    )
+    # 基本的な整合性チェック
+    assert "prob_survive" in res, "prob_surviveが欠けている"
+    assert "prob_deplete" in res, "prob_depleteが欠けている"
+    assert abs(res["prob_survive"] + res["prob_deplete"] - 1.0) < 1e-6, "サバイバル確率＋枯渇確率は1に近いはず"
+    assert 0 <= res["prob_survive"] <= 1, "prob_surviveは0-1の範囲"
+    assert 0 <= res["prob_deplete"] <= 1, "prob_depleteは0-1の範囲"
+    assert res["median_depletion_month"] is not None, "枯渇月がNone（全て枯渇しない可能性）"
+    # 取り崩しがない場合（月額0）は元本が増えるはず
+    res_no_wd = withdrawal_monte_carlo(
+        expected_return=er,
+        volatility=0.15,
+        years=years,
+        initial_investment=init,
+        monthly_withdrawal=0,
+        withdrawal_start_month=12,
+        simulations=500,
+        seed=42,
+    )
+    # 0取り崩しの中央値は初期投資以上のはず
+    assert res_no_wd["terminal"]["median"] >= init * 0.9, "0取り崩しで元本が大きく減るはずがない"
+
+    print(f"  prob_survive={res['prob_survive']:.3f}, prob_deplete={res['prob_deplete']:.3f}, "
+          f"median_depletion_month={res['median_depletion_month']}")
+
+
+def test_withdrawal_monte_carlo_survival_prob():
+    """取り崩し期間中に全シミュレーションが枯渇する例（月額非常に高）。"""
+    er, years = 0.03, 10
+    init = 1_000_000
+    # 月10万円の取り崩しは元本1000万円で30年では確実に枯渇
+    res = withdrawal_monte_carlo(
+        expected_return=er,
+        volatility=0.10,
+        years=years,
+        initial_investment=init,
+        monthly_withdrawal=100_000,
+        withdrawal_start_month=1,
+        simulations=1000,
+        seed=123,
+    )
+    # 10年で月10万円 × 120ヶ月 = 1200万円の取り崩し × 1000回シミュレーション
+    # リターンが3%なので枯渇の確率は極めて高いはず
+    assert res["prob_deplete"] > 0.9, f"prob_deplete should be > 0.9, got {res['prob_deplete']}"
+    print(f"High withdrawal test: prob_deplete={res['prob_deplete']:.3f}")
+
+
+if __name__ == "__main__":
+    test_efficient_frontier_correctness_and_speed()
+    test_monte_carlo_zero_vol_matches_projection()
+    test_withdrawal_monte_carlo_basic()
+    test_withdrawal_monte_carlo_survival_prob()
     print("ALL TESTS PASSED")
