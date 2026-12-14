@@ -35,8 +35,12 @@ app = FastAPI(title="Portfolio Simulator API", version="1.0.0")
 # 認証なしのシミュレーション API。必要に応じて allow_origins を環境変数から取得して制限してください。
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:8000", "https://investment-simulation-website-z5aj.vercel.app"],
-    allow_methods=["POST", "GET", "PUT", "DELETE"],
+    allow_origins=[
+        "http://localhost:8000",
+        "https://investment-simulation-website-z5aj.vercel.app",
+        "https://investment-simulation-website-production.up.railway.app",
+    ],
+    allow_methods=["POST", "GET", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
