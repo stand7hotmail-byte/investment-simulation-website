@@ -39,6 +39,7 @@ app.add_middleware(
         "http://localhost:8000",
         "https://investment-simulation-website-z5aj.vercel.app",
         "https://investment-simulation-website-production.up.railway.app",
+        "https://backend-production-df752dc1.up.railway.app",
     ],
     allow_methods=["POST", "GET", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
