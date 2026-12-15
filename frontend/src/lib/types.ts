@@ -108,6 +108,14 @@ export interface WithdrawalResponse {
   prob_survive: number;
   prob_deplete: number;
   median_depletion_month?: number;
+  bands?: {
+    p5: number[];
+    p25: number[];
+    p50: number[];
+    p75: number[];
+    p95: number[];
+  };
+  theory_balance?: number[];
   terminal: {
     mean: number;
     median: number;

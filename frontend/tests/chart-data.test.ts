@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { buildCombinedRows } from "../src/lib/chartData";
-import type { ProjectionResponse, MonteCarloResponse } from "../src/lib/types";
+import { buildCombinedRows, buildWithdrawalRows } from "../src/lib/chartData";
+import type { ProjectionResponse, MonteCarloResponse, WithdrawalResponse } from "../src/lib/types";
 
 const projection: ProjectionResponse = {
   years: [0, 1, 2],
@@ -52,5 +52,56 @@ describe("buildCombinedRows", () => {
     expect(rows[2].balance).toBe(1210000);
     expect(rows[2].p95).toBe(1700000);
     expect(rows[2].invested).toBe(1120000);
+  });
+});
+
+describe("buildWithdrawalRows", () => {
+  it("formats withdrawal response into chart rows", () => {
+    const mockWithdrawal: WithdrawalResponse = {
+      years: [0, 1],
+      months: 12,
+      total_withdrawn: 600000,
+      survive_count: 100,
+      deplete_count: 0,
+      prob_survive: 1.0,
+      prob_deplete: 0.0,
+      bands: {
+        p5: [1000, 900],
+        p25: [1000, 950],
+        p50: [1000, 1000],
+        p75: [1000, 1050],
+        p95: [1000, 1100],
+      },
+      theory_balance: [1000, 980],
+      terminal: { mean: 1000, median: 1000, p5: 900, p95: 1100, min: 800, max: 1200 },
+    };
+    const rows = buildWithdrawalRows(mockWithdrawal);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toEqual({
+      year: 0,
+      balance: 1000,
+      p5: 1000,
+      p25: 1000,
+      p50: 1000,
+      p75: 1000,
+      p95: 1000,
+    });
+    expect(rows[1].balance).toBe(980);
+    expect(rows[1].p50).toBe(1000);
+  });
+
+  it("handles empty or missing bands/theory safely", () => {
+    const incompleteWithdrawal = {
+      years: [0, 1],
+      months: 12,
+      total_withdrawn: 0,
+      survive_count: 0,
+      deplete_count: 0,
+      prob_survive: 0,
+      prob_deplete: 0,
+      terminal: { mean: 0, median: 0, p5: 0, p95: 0, min: 0, max: 0 },
+    } as unknown as WithdrawalResponse;
+    const rows = buildWithdrawalRows(incompleteWithdrawal);
+    expect(rows).toEqual([]);
   });
 });
