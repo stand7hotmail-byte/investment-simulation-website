@@ -148,6 +148,40 @@ def test_withdrawal_monte_carlo_total_depletion_bands():
     assert res["theory_balance"][-1] == 0.0
 
 
+def test_withdrawal_monte_carlo_start_month_and_zero_initial():
+    # withdrawal_start_month=13 (Year 1 is pure growth, Year 2 onwards withdrawal)
+    res = withdrawal_monte_carlo(
+        expected_return=0.10,
+        volatility=0.0,
+        years=2,
+        initial_investment=1_000_000,
+        monthly_withdrawal=50_000,
+        withdrawal_start_month=13,
+        simulations=10,
+        seed=1,
+    )
+    # 1年目は成長のみで取り崩しなし
+    assert res["theory_balance"][1] > 1_000_000
+    assert res["bands"]["p50"][1] > 1_000_000
+    # 2年目は取り崩しで減る
+    assert res["theory_balance"][2] < res["theory_balance"][1]
+
+    # initial_investment = 0
+    res_zero = withdrawal_monte_carlo(
+        expected_return=0.05,
+        volatility=0.10,
+        years=3,
+        initial_investment=0,
+        monthly_withdrawal=10_000,
+        withdrawal_start_month=1,
+        simulations=50,
+        seed=1,
+    )
+    assert res_zero["prob_deplete"] == 1.0
+    assert all(b == 0.0 for b in res_zero["theory_balance"])
+    assert all(res_zero["bands"]["p50"][i] == 0.0 for i in range(4))
+
+
 if __name__ == "__main__":
     test_efficient_frontier_correctness_and_speed()
     test_monte_carlo_zero_vol_matches_projection()
@@ -155,4 +189,5 @@ if __name__ == "__main__":
     test_withdrawal_monte_carlo_survival_prob()
     test_withdrawal_monte_carlo_includes_yearly_bands_and_theory()
     test_withdrawal_monte_carlo_total_depletion_bands()
+    test_withdrawal_monte_carlo_start_month_and_zero_initial()
     print("ALL TESTS PASSED")
