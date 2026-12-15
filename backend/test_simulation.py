@@ -109,9 +109,32 @@ def test_withdrawal_monte_carlo_survival_prob():
     print(f"High withdrawal test: prob_deplete={res['prob_deplete']:.3f}")
 
 
+def test_withdrawal_monte_carlo_includes_yearly_bands_and_theory():
+    res = withdrawal_monte_carlo(
+        expected_return=0.06,
+        volatility=0.15,
+        years=10,
+        initial_investment=10_000_000,
+        monthly_withdrawal=50_000,
+        withdrawal_start_month=1,
+        simulations=500,
+        seed=42,
+    )
+    assert "bands" in res, "bandsが欠けている"
+    assert "theory_balance" in res, "theory_balanceが欠けている"
+    assert len(res["years"]) == 11, f"years長不一致: {len(res['years'])}"
+    assert len(res["theory_balance"]) == 11
+    assert res["theory_balance"][0] == 10_000_000
+    for p in ("p5", "p25", "p50", "p75", "p95"):
+        assert p in res["bands"]
+        assert len(res["bands"][p]) == 11
+        assert res["bands"][p][0] == 10_000_000
+
+
 if __name__ == "__main__":
     test_efficient_frontier_correctness_and_speed()
     test_monte_carlo_zero_vol_matches_projection()
     test_withdrawal_monte_carlo_basic()
     test_withdrawal_monte_carlo_survival_prob()
+    test_withdrawal_monte_carlo_includes_yearly_bands_and_theory()
     print("ALL TESTS PASSED")

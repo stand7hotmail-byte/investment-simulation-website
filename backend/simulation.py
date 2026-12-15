@@ -269,18 +269,44 @@ def withdrawal_monte_carlo(
     depletion_month = np.full((simulations,), -1, dtype=int)
     active = np.ones((simulations,), dtype=bool)
 
+    yearly = np.zeros((simulations, years + 1), dtype=float)
+    yearly[:, 0] = initial_investment
+
     for month in range(1, months + 1):
-        if not active.any():
-            break
-        shocks = rng.standard_normal(active.sum())
-        monthly_ret = drift + sigma_monthly * shocks
-        balance[active] = balance[active] * (1.0 + monthly_ret)
-        if month >= withdrawal_start_month:
-            balance[active] -= monthly_withdrawal
-        depleted = active & (balance <= 0)
-        if depleted.any():
-            depletion_month[depleted] = month
-        active = active & ~depleted
+        if active.any():
+            shocks = rng.standard_normal(active.sum())
+            monthly_ret = drift + sigma_monthly * shocks
+            balance[active] = balance[active] * (1.0 + monthly_ret)
+            if month >= withdrawal_start_month:
+                balance[active] -= monthly_withdrawal
+            depleted = active & (balance <= 0)
+            if depleted.any():
+                depletion_month[depleted] = month
+                balance[depleted] = 0.0
+            active = active & ~depleted
+
+        if month % MONTHS_PER_YEAR == 0:
+            yr = month // MONTHS_PER_YEAR
+            yearly[:, yr] = np.maximum(balance, 0.0)
+
+    # 理論残高（期待リターン複利想定、毎月取り崩し）
+    t_bal = float(initial_investment)
+    tb = [round(t_bal, 2)]
+    for yr in range(1, years + 1):
+        for m in range(1, MONTHS_PER_YEAR + 1):
+            curr_m = (yr - 1) * MONTHS_PER_YEAR + m
+            if t_bal > 0:
+                t_bal = t_bal * (1.0 + drift)
+                if curr_m >= withdrawal_start_month:
+                    t_bal -= monthly_withdrawal
+                if t_bal < 0:
+                    t_bal = 0.0
+        tb.append(round(t_bal, 2))
+
+    bands = {
+        f"p{p}": np.percentile(yearly, p, axis=0).round(2).tolist()
+        for p in (5, 25, 50, 75, 95)
+    }
 
     # 残高の概略（analytical 毎月の残高集計は終了時点のみ）
     terminal = balance[active] if active.any() else np.array([0.0])
@@ -288,7 +314,7 @@ def withdrawal_monte_carlo(
     survive_count = simulations - depleted_count
 
     return {
-        "years": years,
+        "years": list(range(years + 1)),
         "months": months,
         "total_withdrawn": round(float(monthly_withdrawal * max(survive_count, 0) * months), 2),
         "survive_count": survive_count,
@@ -298,6 +324,8 @@ def withdrawal_monte_carlo(
         "median_depletion_month": (
             int(np.median(depletion_month[depletion_month >= 0])) if depleted_count > 0 else None
         ),
+        "bands": bands,
+        "theory_balance": tb,
         "terminal": {
             "mean": round(float(terminal.mean()), 2),
             "median": round(float(np.median(terminal)), 2),
