@@ -131,10 +131,28 @@ def test_withdrawal_monte_carlo_includes_yearly_bands_and_theory():
         assert res["bands"][p][0] == 10_000_000
 
 
+def test_withdrawal_monte_carlo_total_depletion_bands():
+    res = withdrawal_monte_carlo(
+        expected_return=0.01,
+        volatility=0.05,
+        years=5,
+        initial_investment=100_000,
+        monthly_withdrawal=100_000,
+        withdrawal_start_month=1,
+        simulations=100,
+        seed=1,
+    )
+    assert res["prob_deplete"] == 1.0
+    assert res["bands"]["p5"][-1] == 0.0
+    assert res["bands"]["p95"][-1] == 0.0
+    assert res["theory_balance"][-1] == 0.0
+
+
 if __name__ == "__main__":
     test_efficient_frontier_correctness_and_speed()
     test_monte_carlo_zero_vol_matches_projection()
     test_withdrawal_monte_carlo_basic()
     test_withdrawal_monte_carlo_survival_prob()
     test_withdrawal_monte_carlo_includes_yearly_bands_and_theory()
+    test_withdrawal_monte_carlo_total_depletion_bands()
     print("ALL TESTS PASSED")
