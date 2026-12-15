@@ -18,12 +18,13 @@ import {
   YAxis,
 } from "recharts";
 import { formatAxisYen, formatPercent, formatYen } from "@/lib/format";
-import { buildCombinedRows } from "@/lib/chartData";
+import { buildCombinedRows, buildWithdrawalRows } from "@/lib/chartData";
 import { PALETTE } from "@/lib/defaults";
 import type {
   MonteCarloResponse,
   PortfolioResponse,
   ProjectionResponse,
+  WithdrawalResponse,
 } from "@/lib/types";
 
 const yenTick = {
@@ -61,6 +62,45 @@ export const FutureSimulationChart = memo(function FutureSimulationChart({
       <figcaption>
         理論残高 {formatYen(projection.final_balance)}（青実線）／中央値 {formatYen(monteCarlo.terminal.median)}・
         悲観5% {formatYen(monteCarlo.terminal.p5)}・楽観95% {formatYen(monteCarlo.terminal.p95)}（確率帯）
+      </figcaption>
+    </figure>
+  );
+});
+
+export const WithdrawalSimulationChart = memo(function WithdrawalSimulationChart({
+  withdrawal,
+}: {
+  withdrawal: WithdrawalResponse;
+}) {
+  const rows = useMemo(() => buildWithdrawalRows(withdrawal), [withdrawal]);
+  if (rows.length === 0) return null;
+
+  const finalTheory = rows[rows.length - 1]?.balance ?? 0;
+
+  return (
+    <figure className="card chart-figure" aria-label="取り崩しシミュレーション推移">
+      <ResponsiveContainer width="100%" height={340}>
+        <LineChart data={rows} margin={{ top: 12, right: 20, bottom: 8, left: 20 }} accessibilityLayer>
+          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+          <XAxis dataKey="year" unit="年" tick={{ fontSize: 11 }} />
+          <YAxis {...yenTick} width={76} tick={{ fontSize: 11 }} />
+          <Tooltip {...yenTip} />
+          <Legend wrapperStyle={{ paddingTop: 8 }} />
+          <ReferenceLine
+            y={0}
+            stroke="#94a3b8"
+            strokeDasharray="3 3"
+            label={{ value: "0円（枯渇）", fill: "#94a3b8", fontSize: 11, position: "insideBottomLeft" }}
+          />
+          <Line type="monotone" dataKey="p95" name="楽観 95%" stroke="#15803d" strokeWidth={1.5} strokeDasharray="5 4" dot={false} />
+          <Line type="monotone" dataKey="p50" name="中央値 50%" stroke="#7c3aed" strokeWidth={2.5} strokeDasharray="6 4" dot={false} />
+          <Line type="monotone" dataKey="p5" name="悲観 5%" stroke="#dc2626" strokeWidth={1.5} strokeDasharray="5 4" dot={false} />
+          <Line type="monotone" dataKey="balance" name="理論残高（期待リターン想定）" stroke="#2563eb" strokeWidth={3} dot={false} />
+        </LineChart>
+      </ResponsiveContainer>
+      <figcaption>
+        理論最終残高 {formatYen(finalTheory)}（青実線）／中央値 {formatYen(withdrawal.terminal.median)}・
+        悲観5% {formatYen(withdrawal.terminal.p5)}・楽観95% {formatYen(withdrawal.terminal.p95)}（確率帯）
       </figcaption>
     </figure>
   );
