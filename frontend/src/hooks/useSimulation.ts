@@ -7,7 +7,7 @@ import type { Asset } from "@/lib/types";
 import type { SimSettings } from "@/components/SimulationSettings";
 import type { PortfolioResponse, ProjectionResponse, MonteCarloResponse, Strategy, WithdrawalResponse } from "@/lib/types";
 
-const DEFAULT_SETTINGS: SimSettings = {
+export const DEFAULT_SETTINGS: SimSettings = {
   initialInvestment: 1_000_000,
   monthlyContribution: 50_000,
   withdrawalInitialAsset: 20_000_000,
@@ -17,6 +17,8 @@ const DEFAULT_SETTINGS: SimSettings = {
   simulations: 2000,
   strategyId: undefined,
 };
+
+// 2026-12-16: Separate accumulation and withdrawal simulation conditions
 
 export function useSimulation() {
   const [assets, setAssets] = useState<Asset[]>(DEFAULT_ASSETS);
