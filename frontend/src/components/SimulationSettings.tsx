@@ -7,8 +7,9 @@ import { CommaNumberInput } from "@/components/CommaNumberInput";
 export interface SimSettings {
   initialInvestment: number;
   monthlyContribution: number;
+  withdrawalInitialAsset: number;
   monthlyWithdrawal: number;
-  withdrawalStartMonth: number;
+  withdrawalYears: number;
   years: number;
   simulations: number;
   strategyId?: string;
@@ -33,7 +34,7 @@ export default function SimulationSettings({ value, onChange, strategies = [] }:
     strategies.length > 0 ? strategies : DEFAULT_STRATEGIES;
 
   return (
-    <section className="card" aria-label="積立条件設定">
+    <section className="card" aria-label="積立・取り崩しシミュレーション条件">
       <header className="card-head">
         <h2>3. 積立・取り崩しシミュレーション条件</h2>
       </header>
@@ -76,15 +77,37 @@ export default function SimulationSettings({ value, onChange, strategies = [] }:
           />
         </label>
         <label>
-          <span>取り崩し開始月</span>
+          <span>初期取り崩し資産（円）</span>
+          <CommaNumberInput
+            min={0}
+            value={value.withdrawalInitialAsset}
+            onChange={(val) => set("withdrawalInitialAsset", val)}
+            ariaLabel="初期取り崩し資産"
+          />
+        </label>
+        <label>
+          <span>取り崩し期間（年）</span>
           <input
             type="number"
             min={1}
-            max={12 * 30}
-            value={value.withdrawalStartMonth}
+            max={80}
+            value={value.withdrawalYears}
             onChange={(e) =>
-              set("withdrawalStartMonth", Math.min(360, Math.max(1, num(e.target.value, 1))))}
-          />ヶ月目から開始
+              set("withdrawalYears", Math.min(80, Math.max(1, num(e.target.value, 1))))
+            }
+          />
+        </label>
+        <label>
+          <span>取崩期間（年）</span>
+          <input
+            type="number"
+            min={1}
+            max={80}
+            value={value.withdrawalYears}
+            onChange={(e) =>
+              set("withdrawalYears", Math.min(80, Math.max(1, num(e.target.value, 1))))
+            }
+          />
         </label>
         <label>
           <span>積立期間（年）</span>
@@ -139,8 +162,9 @@ export default function SimulationSettings({ value, onChange, strategies = [] }:
                 {availableStrategies.find((s) => s.id === value.strategyId)?.name}:
               </strong>{" "}
               {
-                (availableStrategies.find((s) => s.id === value.strategyId) as { description?: string })
-                  ?.description ?? "最適化した配分でシミュレーションを実行します。"
+                (availableStrategies.find((s) => s.id === value.strategyId) as {
+                  description?: string;
+                })?.description ?? "最適化した配分でシミュレーションを実行します。"
               }
             </span>
           )}

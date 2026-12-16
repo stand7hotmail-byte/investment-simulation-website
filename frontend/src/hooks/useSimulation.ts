@@ -1,4 +1,5 @@
 "use client";
+
 import { useState, useEffect, useCallback, useRef } from "react";
 import { api } from "@/lib/api";
 import { DEFAULT_ASSETS, DEFAULT_RISK_FREE_RATE, buildPayload, makeCorrelation, resizeCorrelation, normalizeStrategyWeights } from "@/lib/defaults";
@@ -9,10 +10,12 @@ import type { PortfolioResponse, ProjectionResponse, MonteCarloResponse, Strateg
 const DEFAULT_SETTINGS: SimSettings = {
   initialInvestment: 1_000_000,
   monthlyContribution: 50_000,
-  monthlyWithdrawal: 0,
-  withdrawalStartMonth: 1,
+  withdrawalInitialAsset: 20_000_000,
+  monthlyWithdrawal: 100_000,
   years: 30,
+  withdrawalYears: 25,
   simulations: 2000,
+  strategyId: undefined,
 };
 
 export function useSimulation() {
@@ -46,8 +49,6 @@ export function useSimulation() {
       .catch(() => console.warn("Failed to load strategies"));
   }, []);
 
-  // 手動でアセットが更新された時のハンドラー
-  // 重み（weight）が変更された場合は、戦略自動最適化を解除して手動モードにする
   const updateAssets = useCallback((nextAssets: Asset[] | ((prev: Asset[]) => Asset[])) => {
     setAssets((prev) => {
       const resolved = typeof nextAssets === "function" ? nextAssets(prev) : nextAssets;
@@ -59,7 +60,6 @@ export function useSimulation() {
     });
   }, [settings.strategyId]);
 
-  // 戦略が選択された時、または戦略選択中にリターン/リスクが変わった時に配分を再計算してスライダーに同期
   const isSyncingStrategyRef = useRef(false);
   useEffect(() => {
     if (!settings.strategyId || isSyncingStrategyRef.current) return;
@@ -83,7 +83,6 @@ export function useSimulation() {
         if (!cancelled && res.weights && res.weights.length === assets.length) {
           const normalized = normalizeStrategyWeights(res.weights);
           setAssets((prev) => {
-            // 重みがすでに一致している場合は再レンダリング防止
             const alreadyMatches = prev.every((a, i) => Math.abs(a.weight - normalized[i]) < 0.1);
             if (alreadyMatches) return prev;
             return prev.map((a, i) => ({ ...a, weight: normalized[i] }));
@@ -115,8 +114,6 @@ export function useSimulation() {
       ...base,
       initialInvestment: settings.initialInvestment,
       monthlyContribution: settings.monthlyContribution,
-      monthlyWithdrawal: settings.monthlyWithdrawal,
-      withdrawalStartMonth: settings.withdrawalStartMonth,
       years: settings.years,
     };
     try {
@@ -124,7 +121,16 @@ export function useSimulation() {
         api.portfolio(sim),
         api.projection(sim),
         api.monteCarlo({ ...sim, simulations: settings.simulations, seed: null }),
-        api.withdrawal({ ...sim, simulations: settings.simulations, seed: null }),
+        api.withdrawal({
+          ...sim,
+          initialInvestment: settings.withdrawalInitialAsset,
+          monthlyContribution: 0,
+          monthlyWithdrawal: settings.monthlyWithdrawal,
+          withdrawalStartMonth: 1,
+          years: settings.withdrawalYears,
+          simulations: settings.simulations,
+          seed: null,
+        }),
       ]);
       setPortfolio(p);
       setProjection(proj);
