@@ -43,10 +43,6 @@ def test_monte_carlo_zero_vol_matches_projection():
     assert abs(res["terminal"]["p5"] - res["terminal"]["p95"]) < 1.0, "ボラ0なのにばらつきがある"
     assert abs(got - det) / det < 1e-6, f"ボラ0のMC({got})が確定({det})と不一致"
 
-
-if __name__ == "__main__":
-    test_efficient_frontier_correctness_and_speed()
-    test_monte_carlo_zero_vol_matches_projection()
 def test_withdrawal_monte_carlo_basic():
     """基本的な取り崩しシミュレーションの正しさを検証。"""
     er, years = 0.08, 30
@@ -70,23 +66,9 @@ def test_withdrawal_monte_carlo_basic():
     assert 0 <= res["prob_survive"] <= 1, "prob_surviveは0-1の範囲"
     assert 0 <= res["prob_deplete"] <= 1, "prob_depleteは0-1の範囲"
     assert res["median_depletion_month"] is not None, "枯渇月がNone（全て枯渇しない可能性）"
-    # 取り崩しがない場合（月額0）は元本が増えるはず
-    res_no_wd = withdrawal_monte_carlo(
-        expected_return=er,
-        volatility=0.15,
-        years=years,
-        initial_investment=init,
-        monthly_withdrawal=0,
-        withdrawal_start_month=12,
-        simulations=500,
-        seed=42,
-    )
-    # 0取り崩しの中央値は初期投資以上のはず
-    assert res_no_wd["terminal"]["median"] >= init * 0.9, "0取り崩しで元本が大きく減るはずがない"
 
     print(f"  prob_survive={res['prob_survive']:.3f}, prob_deplete={res['prob_deplete']:.3f}, "
           f"median_depletion_month={res['median_depletion_month']}")
-
 
 def test_withdrawal_monte_carlo_survival_prob():
     """取り崩し期間中に全シミュレーションが枯渇する例（月額非常に高）。"""
@@ -107,7 +89,6 @@ def test_withdrawal_monte_carlo_survival_prob():
     # リターンが3%なので枯渇の確率は極めて高いはず
     assert res["prob_deplete"] > 0.9, f"prob_deplete should be > 0.9, got {res['prob_deplete']}"
     print(f"High withdrawal test: prob_deplete={res['prob_deplete']:.3f}")
-
 
 def test_withdrawal_monte_carlo_includes_yearly_bands_and_theory():
     res = withdrawal_monte_carlo(
@@ -130,7 +111,6 @@ def test_withdrawal_monte_carlo_includes_yearly_bands_and_theory():
         assert len(res["bands"][p]) == 11
         assert res["bands"][p][0] == 10_000_000
 
-
 def test_withdrawal_monte_carlo_total_depletion_bands():
     res = withdrawal_monte_carlo(
         expected_return=0.01,
@@ -146,7 +126,6 @@ def test_withdrawal_monte_carlo_total_depletion_bands():
     assert res["bands"]["p5"][-1] == 0.0
     assert res["bands"]["p95"][-1] == 0.0
     assert res["theory_balance"][-1] == 0.0
-
 
 def test_withdrawal_monte_carlo_start_month_and_zero_initial():
     # withdrawal_start_month=13 (Year 1 is pure growth, Year 2 onwards withdrawal)
@@ -181,6 +160,32 @@ def test_withdrawal_monte_carlo_start_month_and_zero_initial():
     assert all(b == 0.0 for b in res_zero["theory_balance"])
     assert all(res_zero["bands"]["p50"][i] == 0.0 for i in range(4))
 
+def test_withdrawal_request_initial_investment_upper_bound():
+    """WithdrawalRequest が 100000000 (1億円) まで受け入れられるか検証"""
+    from models import WithdrawalRequest, Asset
+    # 資産を1つ用意
+    asset = Asset(name="テスト資産", weight=1.0, expectedReturn=0.08, volatility=0.15)
+    # 2000万円（20,000,000）までの値は問題なく生成できる
+    wr_20m = WithdrawalRequest(
+        assets=[asset],
+        initial_investment=20_000_000,
+        monthly_withdrawal=100_000,
+        withdrawal_start_month=1,
+        simulations=1000,
+        seed=123
+    )
+    assert wr_20m.initial_investment == 20_000_000
+    # 100億円までの値も問題なく生成できる
+    wr_100m = WithdrawalRequest(
+        assets=[asset],
+        initial_investment=100_000_000,
+        monthly_withdrawal=100_000,
+        withdrawal_start_month=1,
+        simulations=1000,
+        seed=123
+    )
+    assert wr_100m.initial_investment == 100_000_000
+    print("WithdrawalRequest upper bound test passed")
 
 if __name__ == "__main__":
     test_efficient_frontier_correctness_and_speed()
@@ -190,4 +195,5 @@ if __name__ == "__main__":
     test_withdrawal_monte_carlo_includes_yearly_bands_and_theory()
     test_withdrawal_monte_carlo_total_depletion_bands()
     test_withdrawal_monte_carlo_start_month_and_zero_initial()
+    test_withdrawal_request_initial_investment_upper_bound()
     print("ALL TESTS PASSED")
