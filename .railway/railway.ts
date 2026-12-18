@@ -7,7 +7,7 @@ export default defineRailway(() => {
   const investmentSimulationWebsite = service("investment-simulation-website", {
     source: github("stand7hotmail-byte/investment-simulation-website", { branch: "main", checkSuites: false }),
     build: { buildEnvironment: "V3", builder: "DOCKERFILE", dockerfilePath: "./backend/Dockerfile" },
-    start: "uvicorn main:app --host 0.0.0.0 --port $PORT",
+    start: "uvicorn main:app --host 0.0.0.0 --port 8000",
     healthcheck: "/api/health",
     healthcheckTimeout: 60,
     replicas: { "us-east4-eqdc4a": 1 },
