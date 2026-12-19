@@ -484,5 +484,6 @@
       "source": "https://api.nasdaq.com/api/quote/<symbol>/historical",
       "note": "120 ヶ月の共通期間のみで算出。配当調整なし。"
     }
-  }
+  },
+  "fetchedAt": "2026-12-19T13:36:37.399Z"
 }
