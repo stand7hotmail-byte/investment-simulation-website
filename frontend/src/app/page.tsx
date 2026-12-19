@@ -12,6 +12,8 @@ import { useSimulation } from "@/hooks/useSimulation";
 import { handleTabKeyDown } from "@/lib/tabs";
 import { AFFILIATE_ENTRIES } from "@/lib/affiliate";
 import { AffiliateLink } from "@/components/AffiliateLink";
+import { AdSenseAd } from "@/components/AdSenseAd";
+import { ConsentBanner } from "@/components/ConsentBanner";
 
 type MobileTab = "inputs" | "results" | "info";
 const MOBILE_TABS: MobileTab[] = ["inputs", "results", "info"];
@@ -153,6 +155,7 @@ export default function Home() {
                 : undefined
             }
           />
+          <AdSenseAd slot="after-asset-editor" />
           <SimulationSettings
             value={settings}
             onChange={setSettings}
@@ -192,6 +195,7 @@ export default function Home() {
           {portfolio && projection && monteCarlo && (
             <>
               <PortfolioSummary data={portfolio} />
+              <AdSenseAd slot="after-projection" />
               <SimulationResults
                 portfolio={portfolio}
                 projection={projection}
@@ -218,6 +222,7 @@ export default function Home() {
         </div>
       </div>
 
+      <AdSenseAd slot="before-disclaimer" />
       {/* 出典・免責事項セクション */}
       <div
         className="page-info-section"
@@ -280,6 +285,7 @@ export default function Home() {
           <Link href="/privacy" style={{ color: "var(--accent)", textDecoration: "none" }}>
             プライバシーポリシー
           </Link>
+        <ConsentBanner onConsent={() => {}} />
         </footer>
       </div>
     </main>

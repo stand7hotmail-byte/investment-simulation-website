@@ -1,0 +1,1 @@
+{"initialInvestment":1000000,"monthlyWithdrawal":30000,"withdrawalStartMonth":1,"years":30,"assets":[{"name":"A","expectedReturn":0.05,"volatility":0.15,"weight":0.4},{"name":"B","expectedReturn":0.07,"volatility":0.2,"weight":0.4},{"name":"C","expectedReturn":0.01,"volatility":0.03,"weight":0.1},{"name":"D","expectedReturn":0.02,"volatility":0.05,"weight":0.1}]}

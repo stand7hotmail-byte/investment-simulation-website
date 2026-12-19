@@ -1,0 +1,11 @@
+npm notice run frontend@1.0.0 npx
+npm notice run ^"vitest^" run
+
+ RUN  v5.1.0 C:/Users/stand/Documents/opencode_project/investment-simulation-website/frontend
+
+
+ Test Files  15 passed (15)
+      Tests  49 passed (49)
+   Start at  11:41:16
+   Duration  556ms (import 41%, transform 23%, tests 22%, worker 13%, environment 1%)
+
