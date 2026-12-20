@@ -1,8 +1,12 @@
 from __future__ import annotations
 
 import os
+import time
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, status, Request
+from collections import defaultdict, deque
+from starlette.middleware.base import BaseHTTPMiddleware
+
 from fastapi.middleware.cors import CORSMiddleware
 
 # Import models and strategies
@@ -49,6 +53,29 @@ app.add_middleware(
     allow_methods=["POST", "GET", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
+
+class RateLimitMiddleware(BaseHTTPMiddleware):
+    def __init__(self, app, max_requests: int = 100, time_window: float = 60):
+        self.app = app
+        self.max_requests = max_requests
+        self.time_window = time_window
+        self.requests = defaultdict(deque)
+
+    async def dispatch(self, request: Request, call_next):
+        client_ip = request.client.host
+        now = time.time()
+        queue = self.requests[client_ip]
+        while queue and now - queue[0] > self.time_window:
+            queue.popleft()
+        if len(queue) >= self.max_requests:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Rate limit exceeded"
+            )
+        queue.append(now)
+        return await call_next(request)
+
+app.add_middleware(RateLimitMiddleware, max_requests=100, time_window=60)
 
 def _stats(payload, risk_free_rate: float = 0.0) -> dict:
     try:
