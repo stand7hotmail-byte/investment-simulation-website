@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -32,17 +34,18 @@ from simulation import (
 
 app = FastAPI(title="Portfolio Simulator API", version="1.0.0")
 
-# 認証なしのシミュレーション API。必要に応じて allow_origins を環境変数から取得して制限してください。
+# 認証なしのシミュレーション API。
+# CORS 許可オリジンは CORS_ORIGINS 環境変数で指定（カンマ区切り）。
+# 未設定時は localhost のみを許可し、運用時は明示的に設定してください。
+_cors_origins = os.getenv("CORS_ORIGINS", "")
+if _cors_origins:
+    allow_origins = [o.strip() for o in _cors_origins.split(",") if o.strip()]
+else:
+    allow_origins = ["http://localhost:8000"]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:8000",
-        "https://investment-simulation-website-z5aj.vercel.app",
-        "https://investment-simulation-website.vercel.app",
-        "https://investment-simulation-website-n74o.vercel.app",
-        "https://investment-simulation-website-production.up.railway.app",
-        "https://backend-production-df752dc1.up.railway.app",
-    ],
+    allow_origins=allow_origins,
     allow_methods=["POST", "GET", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
