@@ -160,6 +160,7 @@ export default function Home() {
             value={settings}
             onChange={setSettings}
             strategies={strategies}
+            monteCarlo={monteCarlo}
           />
           <CorrelationMatrix
             matrix={correlations}

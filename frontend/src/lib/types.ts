@@ -56,6 +56,8 @@ export interface ProjectionRequest extends PortfolioRequest {
 export interface WithdrawalRequest extends ProjectionRequest {
   monthly_withdrawal: number;
   withdrawal_start_month: number;
+  withdrawal_type: "fixed" | "percentage";
+  withdrawal_percentage?: number;
 }
 
 export interface ProjectionResponse {

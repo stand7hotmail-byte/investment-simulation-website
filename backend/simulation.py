@@ -252,6 +252,8 @@ def withdrawal_monte_carlo(
     simulations: int,
     seed: int | None = None,
     chunk: int = 2000,
+    withdrawal_type: str = "fixed",
+    withdrawal_percentage: float | None = None,
 ) -> dict:
     """毎月の固定額取り崩しシミュレーション。
 
@@ -268,6 +270,7 @@ def withdrawal_monte_carlo(
     # 最初の枯渇月（-1 = 枯渇しない）
     depletion_month = np.full((simulations,), -1, dtype=int)
     active = np.ones((simulations,), dtype=bool)
+    total_wd = 0.0  # 累計取崩額（定率でも実引き出し額を累積）
 
     yearly = np.zeros((simulations, years + 1), dtype=float)
     yearly[:, 0] = initial_investment
@@ -278,7 +281,16 @@ def withdrawal_monte_carlo(
             monthly_ret = drift + sigma_monthly * shocks
             balance[active] = balance[active] * (1.0 + monthly_ret)
             if month >= withdrawal_start_month:
-                balance[active] -= monthly_withdrawal
+                if withdrawal_type == "percentage":
+                    if withdrawal_percentage is None:
+                        raise ValueError(
+                            "withdrawal_percentage must be set when withdrawal_type='percentage'"
+                        )
+                    wd = balance[active] * (withdrawal_percentage / 100.0)
+                else:
+                    wd = np.minimum(monthly_withdrawal, balance[active])
+                balance[active] -= wd
+                total_wd += float(wd.sum())
             depleted = active & (balance <= 0)
             if depleted.any():
                 depletion_month[depleted] = month
@@ -298,7 +310,14 @@ def withdrawal_monte_carlo(
             if t_bal > 0:
                 t_bal = t_bal * (1.0 + drift)
                 if curr_m >= withdrawal_start_month:
-                    t_bal -= monthly_withdrawal
+                    if withdrawal_type == "percentage":
+                        if withdrawal_percentage is None:
+                            raise ValueError(
+                                "withdrawal_percentage must be set when withdrawal_type='percentage'"
+                            )
+                        t_bal -= t_bal * (withdrawal_percentage / 100.0)
+                    else:
+                        t_bal -= monthly_withdrawal
                 if t_bal < 0:
                     t_bal = 0.0
         tb.append(round(t_bal, 2))
@@ -316,7 +335,7 @@ def withdrawal_monte_carlo(
     return {
         "years": list(range(years + 1)),
         "months": months,
-        "total_withdrawn": round(float(monthly_withdrawal * max(survive_count, 0) * months), 2),
+        "total_withdrawn": round(float(total_wd), 2),
         "survive_count": survive_count,
         "deplete_count": depleted_count,
         "prob_survive": round(float(survive_count / simulations), 4),

@@ -13,12 +13,15 @@ export interface SimSettings {
   years: number;
   simulations: number;
   strategyId?: string;
+  withdrawalType: "fixed" | "percentage";
+  withdrawalPercentage: number;
 }
 
 interface Props {
   value: SimSettings;
   onChange: (v: SimSettings) => void;
   strategies?: { id: string; name: string }[];
+  monteCarlo?: import("@/lib/types").MonteCarloResponse | null;
 }
 
 const num = (v: string, fallback = 0) => {
@@ -26,7 +29,7 @@ const num = (v: string, fallback = 0) => {
   return Number.isFinite(n) ? n : fallback;
 };
 
-export default function SimulationSettings({ value, onChange, strategies = [] }: Props) {
+export default function SimulationSettings({ value, onChange, strategies = [], monteCarlo }: Props) {
   const set = <K extends keyof SimSettings>(k: K, v: SimSettings[K]) =>
     onChange({ ...value, [k]: v });
 
@@ -164,8 +167,40 @@ export default function SimulationSettings({ value, onChange, strategies = [] }:
           <h2>4. 取り崩しシミュレーション条件</h2>
         </header>
         <div className="field-grid">
-          <label>
+          <label style={{ gridColumn: "1 / -1" }}>
             <span>初期取り崩し資産（円）</span>
+            {monteCarlo && (
+              <div className="quick-row" style={{ marginTop: 4, flexWrap: "wrap" }}>
+                <span style={{ fontSize: "0.75rem", color: "var(--muted)", marginRight: 8 }}>
+                  将来資産シミュレーションの最終結果から選択：
+                </span>
+                {[monteCarlo.terminal.p5, monteCarlo.terminal.median, monteCarlo.terminal.p95].map(
+                  (v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      className="preset-btn"
+                      style={{
+                        fontSize: "0.78rem",
+                        fontWeight:
+                          value.withdrawalInitialAsset === v ? 600 : "normal",
+                        border:
+                          value.withdrawalInitialAsset === v
+                            ? "1px solid var(--accent)"
+                            : "1px solid var(--border)",
+                        color:
+                          value.withdrawalInitialAsset === v
+                            ? "var(--accent)"
+                            : "inherit",
+                      }}
+                      onClick={() => set("withdrawalInitialAsset", v)}
+                    >
+                      {v === monteCarlo.terminal.p5 ? "悲観値" : v === monteCarlo.terminal.median ? "中央値" : "楽観値"} （¥{formatYen(v)}）
+                    </button>
+                  )
+                )}
+              </div>
+            )}
             <CommaNumberInput
               min={0}
               value={value.withdrawalInitialAsset}
@@ -173,15 +208,44 @@ export default function SimulationSettings({ value, onChange, strategies = [] }:
               ariaLabel="初期取り崩し資産"
             />
           </label>
-          <label>
-            <span>毎月の取り崩し額（円）</span>
-            <CommaNumberInput
-              min={0}
-              value={value.monthlyWithdrawal}
-              onChange={(val) => set("monthlyWithdrawal", val)}
-              ariaLabel="毎月の取り崩し額"
-            />
+          <label style={{ gridColumn: "1 / -1" }}>
+            <span>取り崩し方式</span>
+            <select
+              value={value.withdrawalType}
+              onChange={(e) =>
+                set("withdrawalType", e.target.value as SimSettings["withdrawalType"])
+              }
+            >
+              <option value="fixed">毎月定額</option>
+              <option value="percentage">定率（％）</option>
+            </select>
           </label>
+          {value.withdrawalType === "fixed" ? (
+            <label>
+              <span>毎月の取り崩し額（円）</span>
+              <CommaNumberInput
+                min={0}
+                value={value.monthlyWithdrawal}
+                onChange={(val) => set("monthlyWithdrawal", val)}
+                ariaLabel="毎月の取り崩し額"
+              />
+            </label>
+          ) : (
+            <label>
+              <span>毎月の取り崩し率（％）</span>
+              <input
+                type="number"
+                step="0.1"
+                min={0}
+                max={100}
+                value={value.withdrawalPercentage}
+                onChange={(e) =>
+                  set("withdrawalPercentage", Math.min(100, Math.max(0, num(e.target.value))))
+                }
+                aria-label="毎月の取り崩し率"
+              />
+            </label>
+          )}
           <label>
             <span>取崩期間（年）</span>
             <input

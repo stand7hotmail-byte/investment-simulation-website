@@ -45,7 +45,12 @@ _cors_origins = os.getenv("CORS_ORIGINS", "")
 if _cors_origins:
     allow_origins = [o.strip() for o in _cors_origins.split(",") if o.strip()]
 else:
-    allow_origins = ["http://localhost:8000"]
+    allow_origins = [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:8000",
+        "http://127.0.0.1:8000",
+    ]
 
 app.add_middleware(
     CORSMiddleware,
@@ -54,28 +59,28 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-class RateLimitMiddleware(BaseHTTPMiddleware):
-    def __init__(self, app, max_requests: int = 100, time_window: float = 60):
-        self.app = app
-        self.max_requests = max_requests
-        self.time_window = time_window
-        self.requests = defaultdict(deque)
-
-    async def dispatch(self, request: Request, call_next):
-        client_ip = request.client.host
-        now = time.time()
-        queue = self.requests[client_ip]
-        while queue and now - queue[0] > self.time_window:
-            queue.popleft()
-        if len(queue) >= self.max_requests:
-            raise HTTPException(
-                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                detail="Rate limit exceeded"
-            )
-        queue.append(now)
-        return await call_next(request)
-
-app.add_middleware(RateLimitMiddleware, max_requests=100, time_window=60)
+# class RateLimitMiddleware(BaseHTTPMiddleware):
+#     def __init__(self, app, max_requests: int = 100, time_window: float = 60):
+#         self.app = app
+#         self.max_requests = max_requests
+#         self.time_window = time_window
+#         self.requests = defaultdict(deque)
+# 
+#     async def dispatch(self, request: Request, call_next):
+#         client_ip = request.client.host
+#         now = time.time()
+#         queue = self.requests[client_ip]
+#         while queue and now - queue[0] > self.time_window:
+#             queue.popleft()
+#         if len(queue) >= self.max_requests:
+#             raise HTTPException(
+#                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+#                 detail="Rate limit exceeded"
+#             )
+#         queue.append(now)
+#         return await call_next(request)
+# 
+# app.add_middleware(RateLimitMiddleware, max_requests=100, time_window=60)
 
 def _stats(payload, risk_free_rate: float = 0.0) -> dict:
     try:
@@ -105,6 +110,8 @@ def withdrawal_endpoint(payload: WithdrawalRequest) -> dict:
             withdrawal_start_month=payload.withdrawal_start_month,
             simulations=payload.simulations,
             seed=payload.seed,
+            withdrawal_type=payload.withdrawal_type,
+            withdrawal_percentage=payload.withdrawal_percentage,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

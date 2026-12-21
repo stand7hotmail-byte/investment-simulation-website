@@ -16,6 +16,8 @@ export const DEFAULT_SETTINGS: SimSettings = {
   withdrawalYears: 25,
   simulations: 2000,
   strategyId: undefined,
+  withdrawalType: "fixed" as const,
+  withdrawalPercentage: 0,
 };
 
 // 2026-12-16: Separate accumulation and withdrawal simulation conditions
@@ -132,6 +134,8 @@ export function useSimulation() {
           years: settings.withdrawalYears,
           simulations: settings.simulations,
           seed: null,
+          withdrawal_type: settings.withdrawalType,
+          withdrawal_percentage: settings.withdrawalType === "percentage" ? settings.withdrawalPercentage : undefined,
         }),
       ]);
       setPortfolio(p);
