@@ -1,6 +1,6 @@
 import { Asset, PortfolioRequest, ProjectionRequest, MonteCarloRequest, Strategy, StrategyAllocationResponse } from "./types";
 
-const BASE = process.env.NEXT_PUBLIC_API_URL || "";
+const BASE = "";
 
 /**
  * Render の無料枠はスリープ後にコールドスタート（最大約60秒）が発生するため、
