@@ -11,6 +11,9 @@ export default defineRailway(() => {
     healthcheck: "/api/health",
     healthcheckTimeout: 60,
     replicas: { "us-east4-eqdc4a": 1 },
+    env: {
+      CORS_ORIGINS: "https://investment-simulation-website.vercel.app",
+    },
   });
 
   return project("investment-simulation-website", {
