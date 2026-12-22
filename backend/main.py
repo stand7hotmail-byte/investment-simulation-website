@@ -68,7 +68,8 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         self.requests = defaultdict(deque)
 
     async def dispatch(self, request: Request, call_next):
-        client_ip = request.client.host
+        client = getattr(request, "client", None)
+        client_ip = client.host if client else "unknown"
         now = time.time()
         queue = self.requests[client_ip]
         while queue and now - queue[0] > self.time_window:
