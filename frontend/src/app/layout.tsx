@@ -23,6 +23,7 @@ export default function RootLayout({
           strategy="beforeInteractive"
           crossOrigin="anonymous"
         />
+        <meta name="google-adsense-account" content="ca-pub-9630070228092061" />
       </head>
       <body>
         {children}
