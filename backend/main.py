@@ -4,6 +4,7 @@ import os
 import time
 
 from fastapi import FastAPI, HTTPException, status, Request
+from fastapi.responses import JSONResponse
 from collections import defaultdict, deque
 from starlette.middleware.base import BaseHTTPMiddleware
 
@@ -56,31 +57,44 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=allow_origins,
     allow_methods=["POST", "GET", "PUT", "DELETE", "OPTIONS"],
-    allow_headers=["*"],
+    allow_headers=["Content-Type"],
 )
 
-# class RateLimitMiddleware(BaseHTTPMiddleware):
-#     def __init__(self, app, max_requests: int = 100, time_window: float = 60):
-#         self.app = app
-#         self.max_requests = max_requests
-#         self.time_window = time_window
-#         self.requests = defaultdict(deque)
-# 
-#     async def dispatch(self, request: Request, call_next):
-#         client_ip = request.client.host
-#         now = time.time()
-#         queue = self.requests[client_ip]
-#         while queue and now - queue[0] > self.time_window:
-#             queue.popleft()
-#         if len(queue) >= self.max_requests:
-#             raise HTTPException(
-#                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-#                 detail="Rate limit exceeded"
-#             )
-#         queue.append(now)
-#         return await call_next(request)
-# 
-# app.add_middleware(RateLimitMiddleware, max_requests=100, time_window=60)
+class RateLimitMiddleware(BaseHTTPMiddleware):
+    def __init__(self, app, max_requests: int = 100, time_window: float = 60):
+        super().__init__(app)
+        self.max_requests = max_requests
+        self.time_window = time_window
+        self.requests = defaultdict(deque)
+
+    async def dispatch(self, request: Request, call_next):
+        client_ip = request.client.host
+        now = time.time()
+        queue = self.requests[client_ip]
+        while queue and now - queue[0] > self.time_window:
+            queue.popleft()
+        if len(queue) >= self.max_requests:
+            return JSONResponse(
+                status_code=429,
+                content={"detail": "Rate limit exceeded"},
+            )
+        queue.append(now)
+        return await call_next(request)
+
+app.add_middleware(RateLimitMiddleware, max_requests=100, time_window=60)
+
+
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        return response
+
+
+app.add_middleware(SecurityHeadersMiddleware)
+
 
 def _stats(payload, risk_free_rate: float = 0.0) -> dict:
     try:

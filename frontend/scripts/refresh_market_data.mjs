@@ -61,7 +61,7 @@ export async function main() {
   const v = validateMarketData(data);
   if (!v.valid) {
     console.error(v.errors);
-    process.exit(1);
+    throw new Error("Invalid market data: " + v.errors.join("; "));
   }
   writeFileSync(OUT, JSON.stringify(data, null, 2) + "\n");
   console.error(`wrote ${OUT}`);
@@ -69,5 +69,5 @@ export async function main() {
 
 main().catch((e) => {
   console.error("FAILED: " + e.message);
-  process.exit(3);
+  process.exit(1);
 });
