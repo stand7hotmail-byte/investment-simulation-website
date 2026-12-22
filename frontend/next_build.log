@@ -1,22 +1,22 @@
 npm notice run frontend@1.0.0 npx
 npm notice run ^"next^" build
 笆ｲ Next.js 16.3.6 (Turbopack)
-- Environments: .env.local, .env
+- Environments: .env.local, .env.production, .env
 笞 Warning: Next.js ignored package-lock.json in C:\Users\stand because it is outside the current Git repository (C:\Users\stand\Documents\opencode_project\investment-simulation-website).
  To use this directory, set `turbopack.root` in your Next.js config.
 
-笨・Running next.config.ts took 34ms
+笨・Running next.config.ts took 153ms
 
   Creating an optimized production build ...
-笨・Compiled successfully in 875ms
+笨・Compiled successfully in 4.4s
   Running TypeScript ...
-  Finished TypeScript in 585ms ...
+  Finished TypeScript in 1370ms ...
   Collecting page data using 7 workers ...
   Generating static pages using 7 workers (0/21) ...
   Generating static pages using 7 workers (5/21) 
   Generating static pages using 7 workers (10/21) 
   Generating static pages using 7 workers (15/21) 
-笨・Generating static pages using 7 workers (21/21) in 1915ms
+笨・Generating static pages using 7 workers (21/21) in 3.2s
   Finalizing page optimization ...
 
 Route (app)
