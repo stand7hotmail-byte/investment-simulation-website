@@ -50,6 +50,7 @@ describe("columns content integrity", () => {
       "all-country-vs-sp500",
       "gold-in-portfolio",
       "max-sharpe-vs-sp500",
+      "sequence-of-returns-risk",
     ];
 
     for (const slug of expectedNewSlugs) {
